@@ -23,7 +23,26 @@
       }
     },
     "web": {
-      "favicon": "./assets/favicon.png"
-    }
+      "favicon": "./assets/favicon.png",
+      "name": "Tarot Go",
+      "shortName": "Tarot Go",
+      "lang": "ru",
+      "scope": "/",
+      "themeColor": "#faf8f5",
+      "backgroundColor": "#faf8f5",
+      "display": "standalone",
+      "orientation": "portrait",
+      "bundler": "metro"
+    },
+    "plugins": [
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/icon.png",
+          "color": "#7c5cbf",
+          "sounds": []
+        }
+      ]
+    ]
   }
 }
