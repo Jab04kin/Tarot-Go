@@ -1,7 +1,7 @@
 import type { LocalizedCard, RawTarotCard, TarotDeckFile } from "../types/tarot";
 import { CARD_NAMES_RU } from "./cardNamesRu";
 
-import deckJson from "../../../tarot-images.json";
+import deckJson from "../../tarot-images.json";
 
 const deck = deckJson as TarotDeckFile;
 

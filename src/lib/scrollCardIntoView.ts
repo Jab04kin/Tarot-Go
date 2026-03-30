@@ -1,5 +1,5 @@
 import type { RefObject } from "react";
-import { findNodeHandle, Platform, ScrollView, View } from "react-native";
+import { Platform, ScrollView, View } from "react-native";
 
 const CHROME_H = 152;
 
@@ -33,13 +33,11 @@ export function scrollCardBlockIntoView(
   }
 
   const viewportH = Math.max(280, windowHeight - CHROME_H);
-  const sh = findNodeHandle(scroll);
-  if (sh == null) return;
 
   const run = () => {
     wrap.measureLayout(
-      sh,
-      (_x, y, _w, h) => {
+      scroll as unknown as Parameters<View["measureLayout"]>[0],
+      (_x: number, y: number, _w: number, h: number) => {
         const yTarget = y + h / 2 - viewportH / 2;
         scroll.scrollTo({ y: Math.max(0, yTarget), animated: true });
       },

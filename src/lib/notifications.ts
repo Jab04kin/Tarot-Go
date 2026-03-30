@@ -1,11 +1,24 @@
+import Constants from "expo-constants";
 import { Platform } from "react-native";
-import * as Notifications from "expo-notifications";
+
+type NotificationsMod = typeof import("expo-notifications");
+
+function isExpoGoAndroid(): boolean {
+  return Platform.OS === "android" && Constants.appOwnership === "expo";
+}
+
+function notificationsModule(): NotificationsMod | null {
+  if (Platform.OS === "web" || isExpoGoAndroid()) return null;
+  return require("expo-notifications") as NotificationsMod;
+}
 
 let configured = false;
 
 export function configureNotificationHandler(): void {
-  if (configured || Platform.OS === "web") return;
+  if (configured) return;
   configured = true;
+  const Notifications = notificationsModule();
+  if (!Notifications) return;
   Notifications.setNotificationHandler({
     handleNotification: async () => ({
       shouldShowBanner: true,
@@ -17,7 +30,9 @@ export function configureNotificationHandler(): void {
 }
 
 export async function requestNotifPermission(): Promise<boolean> {
-  if (Platform.OS === "web") return false;
+  if (Platform.OS === "web" || isExpoGoAndroid()) return false;
+  const Notifications = notificationsModule();
+  if (!Notifications) return false;
   const { status: existing } = await Notifications.getPermissionsAsync();
   if (existing === "granted") return true;
   const { status } = await Notifications.requestPermissionsAsync();
@@ -25,12 +40,16 @@ export async function requestNotifPermission(): Promise<boolean> {
 }
 
 export async function cancelAllScheduled(): Promise<void> {
-  if (Platform.OS === "web") return;
+  if (Platform.OS === "web" || isExpoGoAndroid()) return;
+  const Notifications = notificationsModule();
+  if (!Notifications) return;
   await Notifications.cancelAllScheduledNotificationsAsync();
 }
 
 export async function ensureAndroidChannel(): Promise<void> {
-  if (Platform.OS !== "android") return;
+  if (Platform.OS !== "android" || isExpoGoAndroid()) return;
+  const Notifications = notificationsModule();
+  if (!Notifications) return;
   await Notifications.setNotificationChannelAsync("default", {
     name: "default",
     importance: Notifications.AndroidImportance.DEFAULT,
@@ -38,7 +57,9 @@ export async function ensureAndroidChannel(): Promise<void> {
 }
 
 export async function scheduleDailyTarot(hour: number, minute: number): Promise<void> {
-  if (Platform.OS === "web") return;
+  if (Platform.OS === "web" || isExpoGoAndroid()) return;
+  const Notifications = notificationsModule();
+  if (!Notifications) return;
   await ensureAndroidChannel();
   await cancelAllScheduled();
   await Notifications.scheduleNotificationAsync({

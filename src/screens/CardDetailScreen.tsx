@@ -1,7 +1,9 @@
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { ReactNode } from "react";
 import { useLayoutEffect, useMemo } from "react";
-import { Image, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Image, Platform, StyleSheet, Text, View } from "react-native";
+
+import { Pressable } from "@/components/ui/pressable";
 
 import { ScreenScroll } from "../components/ScreenScroll";
 import { cardByIndex } from "../data/deck";

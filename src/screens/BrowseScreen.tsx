@@ -171,6 +171,7 @@ export function BrowseScreen({ navigation, route }: Props) {
       <FlatList
         key={data.length > 0 ? `browse-cols-${GRID_COLS}` : "browse-cols-1"}
         style={screen.scroll}
+        {...(Platform.OS === "web" ? { disableVirtualization: true } : {})}
         data={data}
         numColumns={data.length > 0 ? GRID_COLS : 1}
         keyExtractor={(it) => it.c.img}

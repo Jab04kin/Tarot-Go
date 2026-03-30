@@ -1,7 +1,9 @@
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import { FlatList, Platform, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+
+import { Pressable } from "@/components/ui/pressable";
 
 import { cardByIndex } from "../data/deck";
 import { useI18n } from "../i18n/I18nContext";
@@ -76,6 +78,7 @@ export function HistoryScreen(_props: Props) {
     <SafeAreaView style={screen.safe} edges={["bottom"]}>
       <FlatList
         style={screen.scroll}
+        {...(Platform.OS === "web" ? { disableVirtualization: true } : {})}
         data={items}
         keyExtractor={(it) => it.id}
         contentContainerStyle={[styles.list, screen.scrollContent, webContentMax]}

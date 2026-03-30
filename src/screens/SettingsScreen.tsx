@@ -1,14 +1,8 @@
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import {
-  Platform,
-  Pressable,
-  StyleSheet,
-  Switch,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { Platform, StyleSheet, Switch, Text, TextInput, View } from "react-native";
+
+import { Pressable } from "@/components/ui/pressable";
 
 import { ScreenScroll } from "../components/ScreenScroll";
 import { useI18n } from "../i18n/I18nContext";

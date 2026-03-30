@@ -1,0 +1,7 @@
+---
+description: Кнопки и иконки — gluestack UI kit
+globs: src/**/*.tsx
+alwaysApply: false
+---
+
+Новые экраны и правки UI: интерактивные области — `Pressable` из `@/components/ui/pressable`; текстовые кнопки — `Button` / `ButtonText` из `@/components/ui/button`; иконки в кнопках — `ButtonIcon` или `Icon` из `@/components/ui/icon`. Иконки режимов на главной (`ModeBubbleAnimatedIcon`) пока на MaterialCommunityIcons; миграция на SVG gluestack — отдельная задача.
