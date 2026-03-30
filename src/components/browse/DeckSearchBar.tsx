@@ -1,7 +1,14 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { useMemo } from "react";
-import { Platform, StyleSheet, TextInput, View } from "react-native";
+import {
+  Platform,
+  StyleSheet,
+  TextInput,
+  View,
+  type TextStyle,
+} from "react-native";
 
+import { lgColors } from "../../lib/linearGradientProps";
 import { appFontFamily } from "../../theme/applyTextDefaults";
 import { useTheme } from "../../theme/ThemeContext";
 
@@ -73,7 +80,7 @@ export function DeckSearchBar({
           borderWidth: 1,
           borderColor: theme.colors.inputBorder,
           ...(Platform.OS === "web"
-            ? ({ outlineStyle: "none" } as const)
+            ? ({ outlineStyle: "none" } as unknown as TextStyle)
             : {}),
         },
       }),
@@ -93,7 +100,7 @@ export function DeckSearchBar({
       ]}
     >
       <LinearGradient
-        colors={[...gradColors]}
+        colors={lgColors([...gradColors])}
         start={shell.start}
         end={shell.end}
         style={styles.shellGrad}

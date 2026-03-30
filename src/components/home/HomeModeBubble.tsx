@@ -1,14 +1,10 @@
-import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useMemo } from "react";
-import {
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-  type ViewStyle,
-} from "react-native";
+import { Platform, StyleSheet, Text, View, type ViewStyle } from "react-native";
+
+import { ChevronRightIcon } from "@/components/ui/icon";
+import { Pressable } from "@/components/ui/pressable";
+import { lgColors, lgLocations } from "../../lib/linearGradientProps";
 
 import { useTheme } from "../../theme/ThemeContext";
 import { pressScale } from "../../theme/pressFeedback";
@@ -224,7 +220,7 @@ export function HomeModeBubble({
       ]}
     >
       <LinearGradient
-        colors={[...embedRingColors]}
+        colors={lgColors([...embedRingColors])}
         start={modeRing.start}
         end={modeRing.end}
         style={styles.ringGrad}
@@ -241,8 +237,8 @@ export function HomeModeBubble({
         >
           {!embedInHero ? (
             <LinearGradient
-              colors={[...gloss.colors]}
-              locations={gloss.locations ? [...gloss.locations] : undefined}
+              colors={lgColors(gloss.colors)}
+              locations={lgLocations(gloss.locations)}
               start={gloss.start}
               end={gloss.end}
               style={styles.gloss}
@@ -251,13 +247,13 @@ export function HomeModeBubble({
           <View style={styles.row}>
             <View style={[styles.iconWrap, { borderColor: iconAccent }]}>
               <LinearGradient
-                colors={
+                colors={lgColors(
                   embedInHero
                     ? isDark
-                      ? (["rgba(120,100,170,0.35)", "rgba(40,32,58,0.5)"] as const)
-                      : (["rgba(255,214,196,0.95)", "rgba(255,185,158,0.55)"] as const)
+                      ? ["rgba(120,100,170,0.35)", "rgba(40,32,58,0.5)"]
+                      : ["rgba(255,214,196,0.95)", "rgba(255,185,158,0.55)"]
                     : [iconA, iconB]
-                }
+                )}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 0, y: 1 }}
                 style={StyleSheet.absoluteFillObject}
@@ -275,20 +271,21 @@ export function HomeModeBubble({
               <Text style={styles.rowSub}>{subtitle}</Text>
             </View>
             <LinearGradient
-              colors={
+              colors={lgColors(
                 embedInHero
                   ? isDark
-                    ? (["rgba(90,78,120,0.5)", "rgba(35,28,48,0.65)"] as const)
-                    : (["rgba(255,205,185,0.75)", "rgba(255,175,148,0.5)"] as const)
+                    ? ["rgba(90,78,120,0.5)", "rgba(35,28,48,0.65)"]
+                    : ["rgba(255,205,185,0.75)", "rgba(255,175,148,0.5)"]
                   : [chevA, chevB]
-              }
+              )}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={styles.chevWrap}
             >
-              <MaterialCommunityIcons
-                name="chevron-right"
-                size={20}
+              <ChevronRightIcon
+                width={20}
+                height={20}
+                className="text-foreground"
                 color={chevronColor}
               />
             </LinearGradient>

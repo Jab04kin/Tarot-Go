@@ -48,9 +48,9 @@ export async function scheduleDailyTarot(hour: number, minute: number): Promise<
       ...(Platform.OS === "android" ? { channelId: "default" } : {}),
     },
     trigger: {
+      type: Notifications.SchedulableTriggerInputTypes.DAILY,
       hour,
       minute,
-      repeats: true,
     },
   });
 }

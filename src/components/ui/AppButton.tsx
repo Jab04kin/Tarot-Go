@@ -2,12 +2,14 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useMemo } from "react";
 import {
   Platform,
-  Pressable,
   StyleSheet,
   Text,
   type TextStyle,
   type ViewStyle,
 } from "react-native";
+
+import { Pressable } from "@/components/ui/pressable";
+import { lgColors, lgLocations } from "../../lib/linearGradientProps";
 
 import { useTheme } from "../../theme/ThemeContext";
 import { pressScale } from "../../theme/pressFeedback";
@@ -84,14 +86,14 @@ export function AppButton({
       ]}
     >
       <LinearGradient
-        colors={[...btn.colors]}
+        colors={lgColors(btn.colors)}
         start={btn.start}
         end={btn.end}
         style={[styles.grad, theme.shadows.button]}
       >
         <LinearGradient
-          colors={[...gloss.colors]}
-          locations={gloss.locations ? [...gloss.locations] : undefined}
+          colors={lgColors(gloss.colors)}
+          locations={lgLocations(gloss.locations)}
           start={gloss.start}
           end={gloss.end}
           style={styles.gloss}

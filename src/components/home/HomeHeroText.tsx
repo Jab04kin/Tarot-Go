@@ -10,6 +10,7 @@ import {
   type TextStyle,
 } from "react-native";
 
+import { lgColors, lgLocations } from "../../lib/linearGradientProps";
 import { useTheme } from "../../theme/ThemeContext";
 
 type Props = {
@@ -166,14 +167,14 @@ export function HomeHeroText({ title, lead, children }: Props) {
   return (
     <View style={[styles.heroWrap, theme.shadows.cardFloat]}>
       <LinearGradient
-        colors={[...hero.colors]}
+        colors={lgColors(hero.colors)}
         start={hero.start}
         end={hero.end}
         style={styles.hero}
       >
         <LinearGradient
-          colors={[...gloss.colors]}
-          locations={gloss.locations ? [...gloss.locations] : undefined}
+          colors={lgColors(gloss.colors)}
+          locations={lgLocations(gloss.locations)}
           start={gloss.start}
           end={gloss.end}
           style={styles.gloss}

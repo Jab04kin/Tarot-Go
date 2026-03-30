@@ -1,11 +1,7 @@
 import { useMemo } from "react";
-import {
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  type ViewStyle,
-} from "react-native";
+import { Platform, StyleSheet, Text, type ViewStyle } from "react-native";
+
+import { Pressable } from "@/components/ui/pressable";
 
 import { useTheme } from "../../theme/ThemeContext";
 import { pressScale } from "../../theme/pressFeedback";

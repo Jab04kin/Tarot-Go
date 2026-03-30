@@ -13,8 +13,10 @@ import {
   View,
   useWindowDimensions,
   type ImageSourcePropType,
+  type ViewStyle,
 } from "react-native";
 
+import { lgColors, lgLocations } from "../lib/linearGradientProps";
 import { scrollCardBlockIntoView } from "../lib/scrollCardIntoView";
 import { useI18n } from "../i18n/I18nContext";
 import { useTheme } from "../theme/ThemeContext";
@@ -35,8 +37,10 @@ const CARD_H = 338;
 const DURATION = 420;
 const ROW3_MAX_W = 560;
 
-const webPerspective =
-  Platform.OS === "web" ? ({ perspective: 1200 } as const) : null;
+const webPerspective: ViewStyle | null =
+  Platform.OS === "web"
+    ? ({ perspective: 1200 } as unknown as ViewStyle)
+    : null;
 
 export function FlipCard({
   label,
@@ -291,14 +295,14 @@ export function FlipCard({
               accessible={false}
             >
               <LinearGradient
-                colors={[...backGrad]}
+                colors={lgColors([...backGrad])}
                 start={{ x: 0.5, y: 0 }}
                 end={{ x: 0.5, y: 1 }}
                 style={StyleSheet.absoluteFillObject}
               />
               <LinearGradient
-                colors={[...gloss.colors]}
-                locations={gloss.locations ? [...gloss.locations] : undefined}
+                colors={lgColors(gloss.colors)}
+                locations={lgLocations(gloss.locations)}
                 start={gloss.start}
                 end={gloss.end}
                 style={styles.backGloss}
@@ -311,8 +315,8 @@ export function FlipCard({
             </View>
             <View style={[styles.face, styles.front, faceBox]}>
               <LinearGradient
-                colors={[...gloss.colors]}
-                locations={gloss.locations ? [...gloss.locations] : undefined}
+                colors={lgColors(gloss.colors)}
+                locations={lgLocations(gloss.locations)}
                 start={gloss.start}
                 end={gloss.end}
                 style={styles.frontGloss}

@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { useI18n } from "../../i18n/I18nContext";
+import { lgColors, lgLocations } from "../../lib/linearGradientProps";
 import { appFontFamily } from "../../theme/applyTextDefaults";
 import { useTheme } from "../../theme/ThemeContext";
 import { pressScale } from "../../theme/pressFeedback";
@@ -122,14 +123,14 @@ export function DeckCardGridItem({
       >
         <View style={styles.back} accessible={false}>
           <LinearGradient
-            colors={[...backGrad]}
+            colors={lgColors([...backGrad])}
             start={{ x: 0.5, y: 0 }}
             end={{ x: 0.5, y: 1 }}
             style={StyleSheet.absoluteFillObject}
           />
           <LinearGradient
-            colors={[...gloss.colors]}
-            locations={gloss.locations ? [...gloss.locations] : undefined}
+            colors={lgColors(gloss.colors)}
+            locations={lgLocations(gloss.locations)}
             start={gloss.start}
             end={gloss.end}
             style={styles.backGloss}

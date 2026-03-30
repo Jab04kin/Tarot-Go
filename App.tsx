@@ -12,11 +12,13 @@ import {
 } from "@expo-google-fonts/unbounded";
 import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
-import { useEffect } from "react";
-import { Platform, StyleSheet, View } from "react-native";
+import { useEffect, type ReactNode } from "react";
+import { Platform, StyleSheet, View, type ViewStyle } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
+import { GluestackUIProvider } from "@/components/ui/gluestack-ui-provider";
 import { I18nProvider } from "./src/i18n/I18nContext";
+import { lgColors, lgLocations } from "./src/lib/linearGradientProps";
 import { configureNotificationHandler } from "./src/lib/notifications";
 import { RootNavigator } from "./src/navigation/RootNavigator";
 import { applyAppTextDefaults } from "./src/theme/applyTextDefaults";
@@ -29,26 +31,27 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: 0,
     width: "100%",
-    ...Platform.select({
-      web: {
-        minHeight: "100%",
-        maxHeight: "100dvh",
-      },
-      default: {},
-    }),
   },
 });
+
+const rootWebStyle: ViewStyle | null =
+  Platform.OS === "web"
+    ? ({
+        minHeight: "100%",
+        maxHeight: "100dvh",
+      } as unknown as ViewStyle)
+    : null;
 
 function AppShell() {
   const { theme } = useTheme();
   const g = theme.grad.page;
   return (
     <LinearGradient
-      colors={[...g.colors]}
-      locations={[...g.locations]}
+      colors={lgColors(g.colors)}
+      locations={lgLocations(g.locations)}
       start={g.start}
       end={g.end}
-      style={styles.root}
+      style={[styles.root, rootWebStyle]}
     >
       <View className="min-h-0 flex-1">
         <RootNavigator />
@@ -87,9 +90,16 @@ export default function App() {
     <SafeAreaProvider>
       <I18nProvider>
         <ThemeProvider>
-          <AppShell />
+          <AppGluestack>
+            <AppShell />
+          </AppGluestack>
         </ThemeProvider>
       </I18nProvider>
     </SafeAreaProvider>
   );
+}
+
+function AppGluestack({ children }: { children: ReactNode }) {
+  const { mode } = useTheme();
+  return <GluestackUIProvider mode={mode}>{children}</GluestackUIProvider>;
 }

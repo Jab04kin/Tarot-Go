@@ -1,5 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
-import { Pressable, StyleSheet } from "react-native";
+import { Button, ButtonIcon } from "@/components/ui/button";
+import { ShareIcon } from "@/components/ui/icon";
 
 import { useTheme } from "../theme/ThemeContext";
 
@@ -11,28 +11,20 @@ type Props = {
 export function HeaderShareIconButton({ onPress, accessibilityLabel }: Props) {
   const { theme } = useTheme();
   return (
-    <Pressable
+    <Button
+      variant="ghost"
+      size="icon"
       onPress={onPress}
-      accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      style={({ pressed }) => [styles.hit, pressed && styles.pressed]}
+      className="mr-0.5"
     >
-      <Ionicons
-        name="share-outline"
-        size={22}
-        color={theme.colors.ink}
+      <ButtonIcon
+        as={ShareIcon}
+        width={22}
+        height={22}
+        className="text-foreground"
+        style={{ color: theme.colors.ink }}
       />
-    </Pressable>
+    </Button>
   );
 }
-
-const styles = StyleSheet.create({
-  hit: {
-    marginRight: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  pressed: { opacity: 0.65 },
-});

@@ -1,5 +1,7 @@
 import { useMemo, useState } from "react";
-import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Platform, StyleSheet, Text, View } from "react-native";
+
+import { Pressable } from "@/components/ui/pressable";
 
 import { copyToClipboard } from "../lib/clipboardCopy";
 import { useI18n } from "../i18n/I18nContext";
