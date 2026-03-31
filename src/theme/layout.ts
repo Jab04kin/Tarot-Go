@@ -1,8 +1,10 @@
-import { Platform, StyleSheet } from "react-native";
+import { Platform, StyleSheet } from "@/lib/platform";
+
+export const WEB_APP_MAX_WIDTH = 960;
 
 export const webContentMax = Platform.select({
   web: {
-    maxWidth: 560,
+    maxWidth: WEB_APP_MAX_WIDTH,
     width: "100%" as const,
     alignSelf: "center" as const,
   },
@@ -19,8 +21,13 @@ export const screen = StyleSheet.create({
     flex: 1,
     minHeight: 0,
   },
-  scrollContent: {
-    paddingBottom: 32,
-    flexGrow: 1,
-  },
+  scrollContent: Platform.select({
+    web: {
+      paddingBottom: 32,
+      flexGrow: 0,
+      flexShrink: 0,
+      width: "100%",
+    },
+    default: { paddingBottom: 32, flexGrow: 1 },
+  }),
 });

@@ -2,7 +2,8 @@ export type HomeModeTarget =
   | "Daily"
   | "Weekly"
   | "Question"
-  | "Spread"
+  | "Natal"
+  | "Synastry"
   | "Browse"
   | "History"
   | "Settings";
@@ -12,73 +13,113 @@ export const ru = {
     Daily: "Карта дня",
     Weekly: "Неделя",
     Question: "Вопрос",
-    Spread: "Расклад",
     Browse: "Колода",
     History: "История",
     Settings: "Настройки",
     CardDetail: "Карта",
+    Natal: "Натал",
+    Profile: "Профиль",
+    Synastry: "Синастрия",
+    Admin: "Админ",
+  },
+  common: {
+    soundSettingsA11y: "Звук и музыка",
+    profileAvatarA11y: "Профиль и настройки",
+  },
+  soundSettings: {
+    title: "Звук",
+    themeSection: "Звуковая тема",
+    themeMeditation: "Медитация",
+    themeMystic: "Мистика",
+    musicSection: "Фоновая музыка",
+    musicEnable: "Включить",
+    musicVolume: "Громкость",
+    togglesSection: "Ощущения",
+    vibration: "Вибрация",
+    sfx: "Звуковые эффекты",
+    openFullSettings: "Все настройки приложения",
+    close: "Закрыть",
   },
   home: {
     eyebrow: "таро",
     appTitle: "Tarot Go",
-    lead:
-      "Режимы гадания, колода и история. В гаданиях — 1–3 карты без повторов.",
     modesSection: "Режимы",
     modes: [
       {
         title: "Карта дня",
-        subtitle: "1 или 3 карты до полуночи",
         target: "Daily" as const,
       },
       {
         title: "Неделя",
-        subtitle: "1–3 карты на текущую календарную неделю",
         target: "Weekly" as const,
       },
       {
         title: "Вопрос",
-        subtitle: "случайный добор",
         target: "Question" as const,
       },
       {
-        title: "Расклад",
-        subtitle: "случайный расклад",
-        target: "Spread" as const,
+        title: "Натал",
+        target: "Natal" as const,
+      },
+      {
+        title: "Синастрия",
+        target: "Synastry" as const,
       },
       {
         title: "Колода",
-        subtitle: "справочник 78 карт",
         target: "Browse" as const,
       },
       {
         title: "История",
-        subtitle: "последние записи",
         target: "History" as const,
       },
       {
         title: "Настройки",
-        subtitle: "уведомления, о приложении",
         target: "Settings" as const,
       },
     ] satisfies {
       title: string;
-      subtitle: string;
       target: HomeModeTarget;
     }[],
+    moonBlockTitle: "Луна",
+    moonPhaseDescription: {
+      new: "Новолуние — внутренний ориентир и задел на новый цикл.",
+      waxing:
+        "Растущая — новые начинания и наращивание силы намерения.",
+      full: "Полная — для крупных вопросов.",
+      waning: "Убывающая — отпускать лишнее.",
+    },
+    moonPhase: {
+      new: "новолуние",
+      waxing: "растущая",
+      full: "полнолуние",
+      waning: "убывающая",
+    },
+    karmicMatch: (cards: string) =>
+      `Совпадение в последних записях за сегодня: ${cards}`,
   },
   settings: {
+    profileSection: "Профиль",
     appearance: "Внешний вид",
+    deckCaption: "Колода карт",
+    deckRiderWaite: "Райдер-Вайт",
+    deckMarseille: "Марсельская",
     themeCaption: "Тема",
     themeLight: "Светлая",
     themeDark: "Тёмная",
     reminder: "Напоминание",
     notifEnable: "Включить (локально)",
     webPushHint: "Веб: локальные пуши недоступны.",
-    hourLabel: "Час (0–23)",
-    minuteLabel: "Минута (0–59)",
+    reminderTimeLabel: "Время (ЧЧ:ММ)",
     about: "О приложении",
     disclaimer:
       "Tarot Go — развлечение и саморефлексия. Это не медицинский,\nюридический и не финансовый совет. Решения принимаешь ты сам.",
+    openSynastry: "Синастрия (QR)",
+    premiumLine: (active: boolean, until: string) =>
+      active ? `Премиум до ${until}` : "Премиум не активен",
+    getPremium: "Получить премиум на месяц",
+    openAdmin: "Админ (устройство)",
+    more: "Ещё",
   },
   daily: {
     shareLabel: "Поделиться текстом",
@@ -96,13 +137,79 @@ export const ru = {
     share: "Поделиться",
     shareA11y: "Поделиться текстом",
     historyFallback: "Вопрос",
+    attemptsLeft: (n: number) => `Осталось вопросов: ${n}`,
+    attemptsExhausted:
+      "Лимит вопросов исчерпан. Премиум или настройки — позже добавим сброс.",
+    attemptsPremium: "Премиум: без лимита вопросов на этом устройстве.",
+    aiInterpret: "Расшифровка (AI)",
+    aiInterpretA11y: "Запросить расшифровку карт через AI",
+    aiLoading: "Запрос…",
+    aiNeedKey:
+      "Задай EXPO_PUBLIC_GEMINI_API_KEY или EXPO_PUBLIC_GEMINI_PROXY_URL в .env и перезапусти Metro.",
+    aiGeoBlocked:
+      "Gemini с этого IP недоступен (ограничение Google по региону). Варианты: другой Wi‑Fi/VPN, или серверный прокси — см. EXPO_PUBLIC_GEMINI_PROXY_URL в .env.",
+    aiFail: "Не удалось получить расшифровку",
   },
-  spread: {
+  natal: {
+    profileMissingCta:
+      "Укажи дату рождения и пол в Настройках → раздел «Профиль», чтобы увидеть аркан пути и знак.",
     intro:
-      "Случайный расклад без повторов. Новый набор — кнопка ниже.",
-    newSpread: "Новый расклад",
+      "Профиль по дате рождения: аркан пути и знак зодиака (Golden Dawn / Rider-Waite). Расклад 12 домов — без повторов.",
+    birthLabel: "Дата рождения (ДД-ММ-ГГГГ)",
+    birthPlaceholder: "25-09-1996",
+    genderLabel: "Пол (для сигнификатора)",
+    genderMale: "Мужской",
+    genderFemale: "Женский",
+    genderNonbinary: "Небинарный",
+    genderSkip: "Не указывать",
+    saveProfile: "Сохранить профиль",
+    lifePathTitle: "Аркан пути",
+    lifePathCaption: (n: number) => `Число аркана: ${n}`,
+    lifePathFoolNote: "22 — в этой колоде соответствует Шуту (0).",
+    zodiacTitle: "Знак и старший аркан",
+    zodiacSignLabel: (name: string) => `Знак: ${name}`,
+    housesSectionTitle: "12 домов гороскопа",
+    drawHouses: "Новый расклад 12 домов",
     share: "Поделиться",
-    historyLabel: "Расклад",
+    historyLabel: "Расклад 12 домов",
+    significatorHint: {
+      male:
+        "Сигнификатор: мужская энергия (короли, рыцари) — напор, логика, действие.",
+      female:
+        "Сигнификатор: женская энергия (королевы, пажи) — интуиция, созидание, чувства.",
+      nonbinary:
+        "Сигнификатор: гибридная энергия — смешивай интерпретации мастей и рангов по ситуации.",
+      prefer_not_to_say:
+        "Сигнификатор: нейтральный — выбери фигуру масти по смыслу вопроса.",
+    },
+    houses: [
+      "1. Личность, тело, импульс",
+      "2. Ресурсы, ценности, финансы",
+      "3. Общение, ближайшее окружение",
+      "4. Дом, семья, корни",
+      "5. Творчество, дети, удовольствие",
+      "6. Работа, здоровье, служение",
+      "7. Партнёрство, партнёры",
+      "8. Трансформация, чужие ресурсы",
+      "9. Мировоззрение, дальние поездки",
+      "10. Карьера, статус, репутация",
+      "11. Друзья, надежды, сообщества",
+      "12. Подсознание, скрытое, уединение",
+    ] as const,
+    zodiacNames: {
+      aries: "Овен",
+      taurus: "Телец",
+      gemini: "Близнецы",
+      cancer: "Рак",
+      leo: "Лев",
+      virgo: "Дева",
+      libra: "Весы",
+      scorpio: "Скорпион",
+      sagittarius: "Стрелец",
+      capricorn: "Козерог",
+      aquarius: "Водолей",
+      pisces: "Рыбы",
+    } as const,
   },
   browse: {
     searchPlaceholder:
@@ -131,6 +238,9 @@ export const ru = {
     elementA11y: (label: string) => `Стихия: ${label}`,
     emptyResults:
       "Ничего не нашлось — попробуй другой запрос или сбрось фильтры.",
+    profilePath: "Путь",
+    profileZodiac: "Зодиак",
+    profileBoth: "Путь · Зодиак",
   },
   suitGuide: {
     title: "Масти младших арканов",
@@ -144,11 +254,54 @@ export const ru = {
       weekly: "Неделя",
       question: "Вопрос",
       spread: "Расклад",
+      natal: "Натал",
     },
     empty: "Пока пусто — сделай расклад в режимах.",
     refresh: "Обновить",
     metaLine: (mode: string, n: number, label: string) =>
       `${mode} · ${n} карт · ${label}`,
+    tagPrefix: "Масти:",
+    questionAiAnswer: "Ответ AI",
+    synthesize: "Синтез (AI)",
+    synthesizeLoading: "Запрос…",
+    synthesizeNeedKey:
+      "Задай EXPO_PUBLIC_OPENAI_API_KEY в .env и перезапусти Metro.",
+    synthesizeFail: "Не удалось получить ответ",
+    synthClose: "Закрыть",
+  },
+  profile: {
+    nameLabel: "Ник или имя",
+    namePlaceholder: "Как обращаться",
+    avatarLabel: "Аватар",
+    avatarHint: "URL картинки (опционально)",
+    save: "Сохранить",
+  },
+  synastry: {
+    title: "Синастрия раскладов",
+    intro:
+      "Последняя запись истории кодируется в QR. Партнёр сканирует или вставляет строку — видим пересечения.",
+    mineSummary: (names: string) => `Твой последний расклад: ${names}`,
+    noHistory: "История пуста — сделай любой расклад.",
+    refresh: "Обновить из истории",
+    partnerSection: "Расклад партнёра",
+    pastePlaceholder: "Вставь строку из QR (TAROTGO1:…)",
+    applyPaste: "Сравнить",
+    scanStart: "Сканер QR",
+    scanStop: "Выключить камеру",
+    noCameraPerm: "Нет доступа к камере",
+    badPayload: "Не удалось разобрать QR",
+    resultLines: (p: { same: string; suits: string }) =>
+      `Общие карты: ${p.same}\nПересечение мастей: ${p.suits}`,
+  },
+  admin: {
+    title: "Админ (локально)",
+    installId: "Install ID",
+    premium: "Премиум",
+    questions: "Вопросы осталось",
+    grantMonth: "Выдать премиум 1 мес",
+    revokePremium: "Снять премиум",
+    addQuestions: "+10 вопросов",
+    refresh: "Обновить",
   },
   cardDetail: {
     keywords: "Ключевые слова",
@@ -170,6 +323,10 @@ export const ru = {
     cardsPrefix: "Карт:",
     cardCountA11y: (n: number) =>
       `${n} ${n === 1 ? "карта" : "карты"}`,
+    addCard: "Добрать",
+    addCardA11y: "Добрать ещё одну карту в расклад (до трёх)",
+    cardSpreadHint:
+      "Сначала одна карта. «Добрать» добавляет позицию — до трёх карт в ряд.",
     dailyCaption: "Сколько карт на сегодня",
     dailyLead:
       "Выбор действует до полуночи. Одна колода на день — при смене числа появятся новые карты.",
@@ -184,6 +341,13 @@ export const ru = {
     countdown: (s: string) => `через ${s}`,
     sub: (resetAt: string) =>
       `Новые карты в ${resetAt} (полночь по местному времени)`,
+  },
+  weeklyReset: {
+    label: "Обновление колоды недели",
+    soon: "Скоро новый набор…",
+    countdown: (s: string) => `через ${s}`,
+    sub: (resetAt: string) =>
+      `Новая неделя в ${resetAt} (ISO: понедельник 00:00, локально)`,
   },
   dateBadges: {
     dailyBrand: "Карта дня",
@@ -223,8 +387,7 @@ export const shareMessages = {
     `Карта дня (${p.line}) — ${p.n} карт: ${p.names}`,
   weekly: (p: { weekLine: string; n: number; names: string }) =>
     `Карты недели (${p.weekLine}) — ${p.n} карт: ${p.names}`,
-  spread: (p: { n: number; names: string }) =>
-    `Расклад (${p.n} карт): ${p.names}`,
   question: (p: { q: string; n: number; names: string }) =>
     `Вопрос: ${p.q || "—"}\nКарты (${p.n}): ${p.names}`,
+  natal: (p: { names: string }) => `Натал (12 домов): ${p.names}`,
 };

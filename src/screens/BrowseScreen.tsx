@@ -1,17 +1,18 @@
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useEffect, useMemo, useState } from "react";
-import {
-  FlatList,
-  Platform,
-  StyleSheet,
-  Text,
-  useWindowDimensions,
-  View,
-} from "react-native";
+
+import { useRegisterHeaderSoundSettingsButton } from "@/hooks/useRegisterHeaderSoundSettingsButton";
+import { FlatList } from "@/components/ui/FlatList";
+import { Box } from "@/components/ui/box";
+import { Platform, StyleSheet, useWindowDimensions } from "@/lib/platform";
+import { Text } from "@/components/ui/text";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { BrowseListHeader } from "../components/browse/BrowseListHeader";
-import { DeckCardGridItem } from "../components/browse/DeckCardGridItem";
+import {
+  DeckCardGridItem,
+  type DeckProfileHighlight,
+} from "../components/browse/DeckCardGridItem";
 import { DeckSearchBar } from "../components/browse/DeckSearchBar";
 import type { SuitFilterValue } from "../components/browse/SuitFilterChips";
 
@@ -28,6 +29,7 @@ const ELEMENT_TO_SUIT: Record<
 };
 import { FilterChipButton } from "../components/ui/FilterChipButton";
 import { CARDS } from "../data/deck";
+import { useCardImage } from "../context/DeckContext";
 import { useI18n } from "../i18n/I18nContext";
 import {
   browseGridMetaRu,
@@ -36,23 +38,38 @@ import {
 } from "../lib/cardLocale";
 import type { RootStackParamList } from "../navigation/RootNavigator";
 import { appFontFamily } from "../theme/applyTextDefaults";
-import { screen, webContentMax } from "../theme/layout";
+import { screen, webContentMax, WEB_APP_MAX_WIDTH } from "../theme/layout";
+import { useUser } from "../context/UserContext";
 import { useTheme } from "../theme/ThemeContext";
+
+function deckProfileHighlight(
+  index: number,
+  lifePath: number | null,
+  zodiac: number | null
+): DeckProfileHighlight {
+  const lp = lifePath !== null && lifePath === index;
+  const zd = zodiac !== null && zodiac === index;
+  if (lp && zd) return "both";
+  if (lp) return "path";
+  if (zd) return "zodiac";
+  return "none";
+}
 
 type Props = NativeStackScreenProps<RootStackParamList, "Browse">;
 
 const GRID_GAP = 10;
 const GRID_COLS = 3;
 const H_PAD = 16;
-const BROWSE_MAX_W_WEB = 560;
-
 export function BrowseScreen({ navigation, route }: Props) {
+  useRegisterHeaderSoundSettingsButton(navigation);
   const { t } = useI18n();
   const { theme } = useTheme();
+  const cardImage = useCardImage();
+  const { lifePathDeckIndex, zodiacDeckIndex } = useUser();
   const { width: winW } = useWindowDimensions();
   const cellW = useMemo(() => {
     const contentW =
-      Platform.OS === "web" ? Math.min(winW, BROWSE_MAX_W_WEB) : winW;
+      Platform.OS === "web" ? Math.min(winW, WEB_APP_MAX_WIDTH) : winW;
     const inner = contentW - H_PAD * 2;
     return (inner - GRID_GAP * (GRID_COLS - 1)) / GRID_COLS;
   }, [winW]);
@@ -129,7 +146,7 @@ export function BrowseScreen({ navigation, route }: Props) {
         placeholder={t.browse.searchPlaceholder}
         accessibilityLabel={t.browse.searchA11y}
       />
-      <View style={styles.filters}>
+      <Box style={styles.filters}>
         {filters.map((x) => (
           <FilterChipButton
             key={x.key}
@@ -167,7 +184,7 @@ export function BrowseScreen({ navigation, route }: Props) {
             />
           );
         })}
-      </View>
+      </Box>
       <FlatList
         key={data.length > 0 ? `browse-cols-${GRID_COLS}` : "browse-cols-1"}
         style={screen.scroll}
@@ -178,7 +195,7 @@ export function BrowseScreen({ navigation, route }: Props) {
         keyboardShouldPersistTaps="handled"
         ListHeaderComponent={<BrowseListHeader />}
         ListEmptyComponent={
-          <View style={styles.emptyWrap}>
+          <Box style={styles.emptyWrap}>
             <Text
               style={[
                 styles.emptyText,
@@ -187,7 +204,7 @@ export function BrowseScreen({ navigation, route }: Props) {
             >
               {t.browse.emptyResults}
             </Text>
-          </View>
+          </Box>
         }
         columnWrapperStyle={data.length > 0 ? styles.gridRow : undefined}
         contentContainerStyle={[styles.list, screen.scrollContent, webContentMax]}
@@ -196,8 +213,14 @@ export function BrowseScreen({ navigation, route }: Props) {
           return (
             <DeckCardGridItem
               width={cellW}
+              faceSource={cardImage(c.img)}
               title={c.displayName}
               meta={meta}
+              profileHighlight={deckProfileHighlight(
+                index,
+                lifePathDeckIndex,
+                zodiacDeckIndex
+              )}
               accessibilityLabel={`${c.displayName}, ${meta}`}
               onPress={() =>
                 navigation.navigate("CardDetail", { cardIndex: index })
@@ -228,6 +251,7 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingHorizontal: 16,
     paddingVertical: 12,
+    alignItems: "flex-start",
   },
   list: { paddingHorizontal: H_PAD, paddingBottom: 32 },
   gridRow: { gap: GRID_GAP, marginBottom: GRID_GAP },

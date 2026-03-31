@@ -1,4 +1,4 @@
-import { Alert, Platform } from "react-native";
+import { Alert, Platform } from "@/lib/platform";
 
 export async function copyToClipboard(text: string): Promise<boolean> {
   try {

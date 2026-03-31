@@ -42,7 +42,14 @@
           "color": "#7c5cbf",
           "sounds": []
         }
-      ]
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Нужен доступ к камере для сканирования QR партнёра."
+        }
+      ],
+      "expo-audio"
     ]
   }
 }

@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from "react";
 import { NavigationContainer, DefaultTheme } from "@react-navigation/native";
-import { Platform, View } from "react-native";
+import { Box } from "@/components/ui/box";
+import { Platform } from "@/lib/platform";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
 import { ru } from "../i18n/ru";
@@ -11,8 +12,13 @@ import { HistoryScreen } from "../screens/HistoryScreen";
 import { HomeScreen } from "../screens/HomeScreen";
 import { QuestionScreen } from "../screens/QuestionScreen";
 import { SettingsScreen } from "../screens/SettingsScreen";
-import { SpreadScreen } from "../screens/SpreadScreen";
 import { WeeklyScreen } from "../screens/WeeklyScreen";
+import { NatalScreen } from "../screens/NatalScreen";
+import { ProfileScreen } from "../screens/ProfileScreen";
+import { SynastryScreen } from "../screens/SynastryScreen";
+import { AdminScreen } from "../screens/AdminScreen";
+import { SoundSettingsProvider } from "../context/SoundSettingsContext";
+import { WEB_APP_MAX_WIDTH } from "../theme/layout";
 import { useTheme } from "../theme/ThemeContext";
 
 export type RootStackParamList = {
@@ -20,10 +26,13 @@ export type RootStackParamList = {
   Daily: undefined;
   Weekly: undefined;
   Question: undefined;
-  Spread: undefined;
+  Natal: undefined;
   Browse: { keyword?: string; suit?: string } | undefined;
   History: undefined;
   Settings: undefined;
+  Profile: undefined;
+  Synastry: undefined;
+  Admin: undefined;
   CardDetail: { cardIndex: number };
 };
 
@@ -85,7 +94,16 @@ export function RootNavigator() {
       theme={navTheme}
       onStateChange={onStateChangeWebBlurHidden}
     >
-      <View style={{ flex: 1, minHeight: 0 }}>
+      <SoundSettingsProvider>
+      <Box
+        style={{
+          flex: 1,
+          minHeight: 0,
+          ...(Platform.OS === "web"
+            ? { maxWidth: WEB_APP_MAX_WIDTH, width: "100%", alignSelf: "center" }
+            : {}),
+        }}
+      >
         <Stack.Navigator
           initialRouteName="Home"
           screenOptions={{
@@ -119,9 +137,9 @@ export function RootNavigator() {
             options={{ title: ru.nav.Question }}
           />
           <Stack.Screen
-            name="Spread"
-            component={SpreadScreen}
-            options={{ title: ru.nav.Spread }}
+            name="Natal"
+            component={NatalScreen}
+            options={{ title: ru.nav.Natal }}
           />
           <Stack.Screen
             name="Browse"
@@ -139,12 +157,28 @@ export function RootNavigator() {
             options={{ title: ru.nav.Settings }}
           />
           <Stack.Screen
+            name="Profile"
+            component={ProfileScreen}
+            options={{ title: ru.nav.Profile }}
+          />
+          <Stack.Screen
+            name="Synastry"
+            component={SynastryScreen}
+            options={{ title: ru.nav.Synastry }}
+          />
+          <Stack.Screen
+            name="Admin"
+            component={AdminScreen}
+            options={{ title: ru.nav.Admin }}
+          />
+          <Stack.Screen
             name="CardDetail"
             component={CardDetailScreen}
             options={{ title: ru.nav.CardDetail }}
           />
         </Stack.Navigator>
-      </View>
+      </Box>
+      </SoundSettingsProvider>
     </NavigationContainer>
   );
 }

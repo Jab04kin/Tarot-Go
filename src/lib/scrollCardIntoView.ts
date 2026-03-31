@@ -1,9 +1,15 @@
-import type { RefObject } from "react";
-import { Platform, ScrollView, View } from "react-native";
+import type { ComponentRef, RefObject } from "react";
+
+import type { Box } from "@/components/ui/box";
+import type { ScrollViewRef } from "@/components/ui/ScrollView";
+
+import { Platform } from "@/lib/platform";
 
 const CHROME_H = 152;
 
-function domScrollWrapIntoView(wrap: View): void {
+type BoxRef = ComponentRef<typeof Box>;
+
+function domScrollWrapIntoView(wrap: BoxRef): void {
   const el = wrap as unknown as HTMLElement | null;
   if (el && typeof el.scrollIntoView === "function") {
     el.scrollIntoView({
@@ -15,8 +21,8 @@ function domScrollWrapIntoView(wrap: View): void {
 }
 
 export function scrollCardBlockIntoView(
-  scrollRef: RefObject<ScrollView | null>,
-  wrapRef: RefObject<View | null>,
+  scrollRef: RefObject<ScrollViewRef | null>,
+  wrapRef: RefObject<BoxRef | null>,
   windowHeight: number
 ): void {
   const scroll = scrollRef.current;
@@ -36,7 +42,7 @@ export function scrollCardBlockIntoView(
 
   const run = () => {
     wrap.measureLayout(
-      scroll as unknown as Parameters<View["measureLayout"]>[0],
+      scroll as unknown as Parameters<BoxRef["measureLayout"]>[0],
       (_x: number, y: number, _w: number, h: number) => {
         const yTarget = y + h / 2 - viewportH / 2;
         scroll.scrollTo({ y: Math.max(0, yTarget), animated: true });

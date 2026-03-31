@@ -1,7 +1,8 @@
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useMemo } from "react";
-import { StyleSheet } from "react-native";
+import { StyleSheet } from "@/lib/platform";
 
+import { HomeMoonKarmic } from "../components/home/HomeMoonKarmic";
 import { HomeHeroText } from "../components/home/HomeHeroText";
 import { HomeModeBubble } from "../components/home/HomeModeBubble";
 import type { ModeIconName } from "../components/home/HomeModeBubble";
@@ -14,7 +15,6 @@ type Props = NativeStackScreenProps<RootStackParamList, "Home">;
 
 type Item = {
   title: string;
-  subtitle: string;
   target: HomeModeTarget;
   icon: ModeIconName;
 };
@@ -36,8 +36,11 @@ function navigateHomeMode(
     case "Question":
       navigation.navigate("Question");
       return;
-    case "Spread":
-      navigation.navigate("Spread");
+    case "Natal":
+      navigation.navigate("Natal");
+      return;
+    case "Synastry":
+      navigation.navigate("Synastry");
       return;
     case "History":
       navigation.navigate("History");
@@ -52,7 +55,8 @@ const HOME_MODE_ICONS = [
   "weather-sunny",
   "calendar-week",
   "help-circle-outline",
-  "cards-outline",
+  "orbit-variant",
+  "qrcode",
   "book-open-variant",
   "history",
   "cog-outline",
@@ -64,7 +68,6 @@ export function HomeScreen({ navigation }: Props) {
   const items = useMemo((): Item[] => {
     return t.home.modes.map((row, i) => ({
       title: row.title,
-      subtitle: row.subtitle,
       target: row.target,
       icon: HOME_MODE_ICONS[i]!,
     }));
@@ -76,12 +79,12 @@ export function HomeScreen({ navigation }: Props) {
       contentContainerStyle={styles.scroll}
       showsVerticalScrollIndicator={false}
     >
-      <HomeHeroText title={t.home.appTitle} lead={t.home.lead}>
+      <HomeHeroText title={t.home.appTitle}>
+        <HomeMoonKarmic />
         {items.map((it) => (
           <HomeModeBubble
             key={it.target}
             title={it.title}
-            subtitle={it.subtitle}
             icon={it.icon}
             embedInHero
             onPress={() => navigateHomeMode(navigation, it.target)}
@@ -94,7 +97,7 @@ export function HomeScreen({ navigation }: Props) {
 
 const styles = StyleSheet.create({
   scroll: {
-    paddingHorizontal: 16,
+    paddingHorizontal: 10,
     paddingTop: 8,
     paddingBottom: 40,
   },

@@ -10,15 +10,16 @@ import {
   Unbounded_900Black,
   useFonts,
 } from "@expo-google-fonts/unbounded";
-import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, type ReactNode } from "react";
-import { Platform, StyleSheet, View, type ViewStyle } from "react-native";
+import { Box } from "@/components/ui/box";
+import { Platform, StyleSheet, type ViewStyle } from "@/lib/platform";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { GluestackUIProvider } from "@/components/ui/gluestack-ui-provider";
+import { DeckProvider } from "./src/context/DeckContext";
+import { UserProvider } from "./src/context/UserContext";
 import { I18nProvider } from "./src/i18n/I18nContext";
-import { lgColors, lgLocations } from "./src/lib/linearGradientProps";
 import { configureNotificationHandler } from "./src/lib/notifications";
 import { RootNavigator } from "./src/navigation/RootNavigator";
 import { applyAppTextDefaults } from "./src/theme/applyTextDefaults";
@@ -44,20 +45,16 @@ const rootWebStyle: ViewStyle | null =
 
 function AppShell() {
   const { theme } = useTheme();
-  const g = theme.grad.page;
   return (
-    <LinearGradient
-      colors={lgColors(g.colors)}
-      locations={lgLocations(g.locations)}
-      start={g.start}
-      end={g.end}
+    <Box
+      className="min-h-0 w-full flex-1 bg-background"
       style={[styles.root, rootWebStyle]}
     >
-      <View className="min-h-0 flex-1">
+      <Box className="min-h-0 flex-1">
         <RootNavigator />
         <StatusBar style={theme.statusBar} />
-      </View>
-    </LinearGradient>
+      </Box>
+    </Box>
   );
 }
 
@@ -81,7 +78,7 @@ export default function App() {
   if (!fontsLoaded) {
     return (
       <SafeAreaProvider>
-        <View className="flex-1 bg-[#ffe8d8]" />
+        <Box className="flex-1 bg-background" />
       </SafeAreaProvider>
     );
   }
@@ -90,9 +87,13 @@ export default function App() {
     <SafeAreaProvider>
       <I18nProvider>
         <ThemeProvider>
-          <AppGluestack>
-            <AppShell />
-          </AppGluestack>
+          <DeckProvider>
+            <UserProvider>
+              <AppGluestack>
+                <AppShell />
+              </AppGluestack>
+            </UserProvider>
+          </DeckProvider>
         </ThemeProvider>
       </I18nProvider>
     </SafeAreaProvider>

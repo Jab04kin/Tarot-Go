@@ -1,7 +1,9 @@
 import { useMemo, useState } from "react";
-import { Platform, StyleSheet, Text, View } from "react-native";
+import { Platform, StyleSheet } from "@/lib/platform";
 
+import { Box } from "@/components/ui/box";
 import { Pressable } from "@/components/ui/pressable";
+import { Text } from "@/components/ui/text";
 
 import { copyToClipboard } from "../lib/clipboardCopy";
 import { useI18n } from "../i18n/I18nContext";
@@ -26,12 +28,6 @@ export function DateBadges(props: Props) {
     () =>
       StyleSheet.create({
         block: { marginBottom: 12 },
-        row: {
-          flexDirection: "row",
-          flexWrap: "wrap",
-          gap: 8,
-          alignItems: "stretch",
-        },
         badge: {
           paddingHorizontal: 12,
           paddingVertical: 8,
@@ -39,15 +35,8 @@ export function DateBadges(props: Props) {
           borderWidth: 1,
           maxWidth: "100%",
         },
-        badgeBrand: {
-          backgroundColor: theme.colors.accent,
-          borderColor: theme.colors.accentDark,
-          justifyContent: "center",
-        },
-        badgeBrandTxt: { color: theme.colors.white, fontSize: 13, fontWeight: "700" },
         badgeMain: {
-          flex: 1,
-          minWidth: 200,
+          minWidth: 0,
           backgroundColor: theme.colors.bgElevated,
           borderColor: theme.colors.accent,
           borderWidth: 2,
@@ -77,9 +66,11 @@ export function DateBadges(props: Props) {
           marginTop: 6,
         },
         dailyPressFull: {
-          alignSelf: "stretch",
           width: "100%",
           minWidth: 0,
+          ...(Platform.OS === "web"
+            ? { flexGrow: 0, flexShrink: 0, flexDirection: "column" as const }
+            : { alignSelf: "stretch" }),
         },
         weeklyMeta: {
           marginTop: 10,
@@ -104,13 +95,15 @@ export function DateBadges(props: Props) {
         },
         weeklyPress: {
           width: "100%",
-          alignSelf: "stretch",
           borderRadius: 14,
           paddingVertical: 10,
           paddingHorizontal: 14,
           backgroundColor: theme.colors.bgElevated,
           borderWidth: 2,
           borderColor: theme.colors.accent,
+          ...(Platform.OS === "web"
+            ? { flexGrow: 0, flexShrink: 0, flexDirection: "column" as const }
+            : { alignSelf: "stretch" }),
         },
         weeklyPressEmbedded: {
           borderWidth: 0,
@@ -142,7 +135,7 @@ export function DateBadges(props: Props) {
     const short = formatDateShortRu(props.line);
     const embedded = props.embeddedInPanel === true;
     return (
-      <View style={[styles.block, embedded && { marginBottom: 0 }]}>
+      <Box style={[styles.block, embedded && { marginBottom: 0 }]}>
         <Pressable
           style={({ pressed }) => [
             styles.badge,
@@ -160,12 +153,7 @@ export function DateBadges(props: Props) {
           accessibilityLabel={`${t.dateBadges.a11yDailyCopy(long, short)}. ${t.dateBadges.dailyHint}`}
           onPress={() => void onCopy(props.line)}
         >
-          <Text
-            style={[
-              styles.mainDate,
-              embedded && styles.mainDateEmbedded,
-            ]}
-          >
+          <Text style={[styles.mainDate, embedded && styles.mainDateEmbedded]}>
             {long}
           </Text>
           {flash ? (
@@ -176,14 +164,14 @@ export function DateBadges(props: Props) {
             </Text>
           )}
         </Pressable>
-      </View>
+      </Box>
     );
   }
 
   const { title, sub } = formatIsoWeekBadge(props.line);
   const embedded = props.embeddedInPanel === true;
   return (
-    <View style={[styles.block, embedded && { marginBottom: 0 }]}>
+    <Box style={[styles.block, embedded && { marginBottom: 0 }]}>
       <Pressable
         style={({ pressed }) => [
           styles.weeklyPress,
@@ -194,15 +182,13 @@ export function DateBadges(props: Props) {
         accessibilityLabel={t.dateBadges.a11yWeeklyCopy(title)}
         onPress={() => void onCopy(props.line)}
       >
-        <Text
-          style={[styles.mainDate, embedded && styles.mainDateEmbedded]}
-        >
+        <Text style={[styles.mainDate, embedded && styles.mainDateEmbedded]}>
           {title}
         </Text>
         {flash ? (
           <Text style={styles.flash}>{t.dateBadges.copyFlash}</Text>
         ) : (
-          <View
+          <Box
             style={[
               styles.weeklyMeta,
               embedded && styles.weeklyMetaEmbedded,
@@ -231,9 +217,9 @@ export function DateBadges(props: Props) {
             >
               {t.dateBadges.weeklyHint}
             </Text>
-          </View>
+          </Box>
         )}
       </Pressable>
-    </View>
+    </Box>
   );
 }

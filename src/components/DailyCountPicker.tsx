@@ -1,5 +1,8 @@
 import { useMemo } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet } from "@/lib/platform";
+
+import { Box } from "@/components/ui/box";
+import { Text } from "@/components/ui/text";
 
 import { useI18n } from "../i18n/I18nContext";
 import { useTheme } from "../theme/ThemeContext";
@@ -62,6 +65,7 @@ export function DailyCountPicker({ value, onChange, embedded = false }: Props) {
           flexWrap: "wrap",
           gap: 10,
           justifyContent: "center",
+          alignItems: "flex-start",
         },
         chip: {
           paddingHorizontal: 20,
@@ -73,7 +77,7 @@ export function DailyCountPicker({ value, onChange, embedded = false }: Props) {
   );
 
   return (
-    <View
+    <Box
       style={[
         styles.wrap,
         !embedded && theme.shadows.cardPanel,
@@ -82,7 +86,7 @@ export function DailyCountPicker({ value, onChange, embedded = false }: Props) {
     >
       <Text style={styles.caption}>{t.pickers.dailyCaption}</Text>
       <Text style={styles.lead}>{t.pickers.dailyLead}</Text>
-      <View style={styles.row}>
+      <Box style={styles.row}>
         {options.map((o) => (
           <FilterChipButton
             key={o.n}
@@ -93,7 +97,7 @@ export function DailyCountPicker({ value, onChange, embedded = false }: Props) {
             style={styles.chip}
           />
         ))}
-      </View>
-    </View>
+      </Box>
+    </Box>
   );
 }

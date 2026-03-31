@@ -1,7 +1,8 @@
 import { forwardRef, type ReactNode } from "react";
-import { ScrollView } from "react-native";
 import type { Edge } from "react-native-safe-area-context";
 import { SafeAreaView } from "react-native-safe-area-context";
+
+import { ScrollView, type ScrollViewRef } from "@/components/ui/ScrollView";
 
 import { screen, webContentMax } from "../theme/layout";
 
@@ -12,7 +13,7 @@ type Props = {
   showsVerticalScrollIndicator?: boolean;
 };
 
-export const ScreenScroll = forwardRef<ScrollView, Props>(function ScreenScroll(
+export const ScreenScroll = forwardRef<ScrollViewRef, Props>(function ScreenScroll(
   {
     children,
     edges = ["bottom"],

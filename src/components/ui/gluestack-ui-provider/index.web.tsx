@@ -16,10 +16,6 @@ export function GluestackUIProvider({
   mode?: ModeType;
   children?: React.ReactNode;
 }) {
-  const handleMediaQuery = React.useCallback((e: MediaQueryListEvent) => {
-    script(e.matches ? 'dark' : 'light');
-  }, []);
-
   useSafeLayoutEffect(() => {
     if (mode !== 'system') {
       const documentElement = document.documentElement;
@@ -35,10 +31,18 @@ export function GluestackUIProvider({
     if (mode !== 'system') return;
     const media = window.matchMedia('(prefers-color-scheme: dark)');
 
-    media.addListener(handleMediaQuery);
+    const onChange = (e: MediaQueryListEvent) => {
+      script(e.matches ? 'dark' : 'light');
+    };
 
-    return () => media.removeListener(handleMediaQuery);
-  }, [handleMediaQuery]);
+    if (typeof media.addEventListener === 'function') {
+      media.addEventListener('change', onChange);
+      return () => media.removeEventListener('change', onChange);
+    }
+
+    media.addListener(onChange);
+    return () => media.removeListener(onChange);
+  }, [mode]);
 
   return (
     <>

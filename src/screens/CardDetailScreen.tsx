@@ -1,13 +1,18 @@
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { ReactNode } from "react";
 import { useLayoutEffect, useMemo } from "react";
-import { Image, Platform, StyleSheet, Text, View } from "react-native";
 
+import { useCardImage, useDeck } from "@/context/DeckContext";
+import { useRegisterHeaderSoundSettingsButton } from "@/hooks/useRegisterHeaderSoundSettingsButton";
+import { Box } from "@/components/ui/box";
+import { Image } from "@/components/ui/image";
+import { Platform, StyleSheet } from "@/lib/platform";
 import { Pressable } from "@/components/ui/pressable";
+import { Text } from "@/components/ui/text";
 
 import { ScreenScroll } from "../components/ScreenScroll";
 import { cardByIndex } from "../data/deck";
-import { getCardImageSource } from "../data/cardImages";
+import { deckFacePlateColor } from "../data/deckConfig";
 import { useI18n } from "../i18n/I18nContext";
 import { getMetaBadges, resolveCardText } from "../lib/cardLocale";
 import type { RootStackParamList } from "../navigation/RootNavigator";
@@ -18,8 +23,12 @@ import { pressScale } from "../theme/pressFeedback";
 type Props = NativeStackScreenProps<RootStackParamList, "CardDetail">;
 
 export function CardDetailScreen({ route, navigation }: Props) {
+  useRegisterHeaderSoundSettingsButton(navigation);
   const { t } = useI18n();
   const { theme } = useTheme();
+  const { deckId } = useDeck();
+  const cardImage = useCardImage();
+  const plate = deckFacePlateColor(deckId, theme.colors.bgElevated);
   const { cardIndex } = route.params;
   const card = cardByIndex(cardIndex);
   const badges = getMetaBadges(card);
@@ -55,13 +64,15 @@ export function CardDetailScreen({ route, navigation }: Props) {
         height: 202,
         borderRadius: 14,
         overflow: "hidden",
-        backgroundColor: theme.colors.bgElevated,
-        borderWidth: 2,
-        borderColor: theme.colors.border,
         marginBottom: 16,
       },
+      heroInner: {
+        width: "100%",
+        height: "100%",
+        position: "relative",
+      },
       heroImg: { width: "100%", height: "100%" },
-      badgeRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 12 },
+      badgeRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 12, alignItems: "flex-start" },
       badge: {
         paddingHorizontal: 12,
         paddingVertical: 6,
@@ -86,6 +97,7 @@ export function CardDetailScreen({ route, navigation }: Props) {
         flexWrap: "wrap",
         gap: 8,
         marginBottom: 16,
+        alignItems: "flex-start",
       },
       tag: {
         paddingHorizontal: 14,
@@ -101,7 +113,7 @@ export function CardDetailScreen({ route, navigation }: Props) {
         fontWeight: "600",
         color: theme.colors.accent,
       },
-      kwRow: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
+      kwRow: { flexDirection: "row", flexWrap: "wrap", gap: 10, alignItems: "flex-start" },
       kwChip: {
         paddingHorizontal: 14,
         paddingVertical: 10,
@@ -175,27 +187,29 @@ export function CardDetailScreen({ route, navigation }: Props) {
     children: ReactNode;
   }) {
     return (
-      <View style={styles.section}>
+      <Box style={styles.section}>
         <Text style={styles.secTitle}>{title}</Text>
         {children}
-      </View>
+      </Box>
     );
   }
 
   return (
     <ScreenScroll contentContainerStyle={styles.scroll}>
-      <View style={styles.heroFaceWrap}>
-        <Image
-          source={getCardImageSource(card.img)}
-          style={styles.heroImg}
-          resizeMode="contain"
-          accessibilityLabel={t.cardDetail.a11yIllustration(card.displayName)}
-        />
-      </View>
+      <Box style={[styles.heroFaceWrap, { backgroundColor: plate }]}>
+        <Box style={styles.heroInner}>
+          <Image
+            source={cardImage(card.img)}
+            style={styles.heroImg}
+            resizeMode="contain"
+            accessibilityLabel={t.cardDetail.a11yIllustration(card.displayName)}
+          />
+        </Box>
+      </Box>
 
-      <View style={styles.badgeRow}>
+      <Box style={styles.badgeRow}>
         {badges.map((b) => (
-          <View
+          <Box
             key={b.key}
             style={[styles.badge, b.key === "arcana" && styles.badgeArcana]}
           >
@@ -207,12 +221,12 @@ export function CardDetailScreen({ route, navigation }: Props) {
             >
               {b.label}
             </Text>
-          </View>
+          </Box>
         ))}
-      </View>
+      </Box>
 
       {text.tags.length > 0 ? (
-        <View style={styles.tagRow}>
+        <Box style={styles.tagRow}>
           {text.tags.map((tag) => (
             <Pressable
               key={tag}
@@ -224,12 +238,12 @@ export function CardDetailScreen({ route, navigation }: Props) {
               <Text style={styles.tagText}>{tag}</Text>
             </Pressable>
           ))}
-        </View>
+        </Box>
       ) : null}
 
       {text.keywords.length > 0 ? (
         <Section title={t.cardDetail.keywords}>
-          <View style={styles.kwRow}>
+          <Box style={styles.kwRow}>
             {text.keywords.map((kw) => (
               <Pressable
                 key={kw}
@@ -241,16 +255,16 @@ export function CardDetailScreen({ route, navigation }: Props) {
                 <Text style={styles.kwChipText}>{kw}</Text>
               </Pressable>
             ))}
-          </View>
+          </Box>
         </Section>
       ) : null}
 
       {text.fortune_telling.length > 0 ? (
         <Section title={t.cardDetail.fortune}>
           {text.fortune_telling.map((line, i) => (
-            <View key={i} style={styles.lineBlock}>
+            <Box key={i} style={styles.lineBlock}>
               <Text style={styles.bodyLine}>{line}</Text>
-            </View>
+            </Box>
           ))}
         </Section>
       ) : null}
@@ -258,9 +272,9 @@ export function CardDetailScreen({ route, navigation }: Props) {
       {text.light.length > 0 ? (
         <Section title={t.cardDetail.light}>
           {text.light.map((line, i) => (
-            <View key={i} style={styles.lineBlock}>
+            <Box key={i} style={styles.lineBlock}>
               <Text style={styles.bodyLine}>{line}</Text>
-            </View>
+            </Box>
           ))}
         </Section>
       ) : null}
@@ -268,41 +282,41 @@ export function CardDetailScreen({ route, navigation }: Props) {
       {text.shadow.length > 0 ? (
         <Section title={t.cardDetail.shadow}>
           {text.shadow.map((line, i) => (
-            <View key={i} style={styles.lineBlock}>
+            <Box key={i} style={styles.lineBlock}>
               <Text style={styles.bodyLine}>{line}</Text>
-            </View>
+            </Box>
           ))}
         </Section>
       ) : null}
 
       {text.archetype ? (
         <Section title={t.cardDetail.archetype}>
-          <View style={styles.lineBlock}>
+          <Box style={styles.lineBlock}>
             <Text style={styles.bodyLine}>{text.archetype}</Text>
-          </View>
+          </Box>
         </Section>
       ) : null}
       {text.elemental ? (
         <Section title={t.cardDetail.elemental}>
-          <View style={styles.lineBlock}>
+          <Box style={styles.lineBlock}>
             <Text style={styles.bodyLine}>{text.elemental}</Text>
-          </View>
+          </Box>
         </Section>
       ) : null}
       {text.affirmation ? (
         <Section title={t.cardDetail.affirmation}>
-          <View style={styles.affirmWrap}>
+          <Box style={styles.affirmWrap}>
             <Text style={styles.affirm}>{stripQuotes(text.affirmation)}</Text>
-          </View>
+          </Box>
         </Section>
       ) : null}
 
       {text.questions.length > 0 ? (
         <Section title={t.cardDetail.questions}>
           {text.questions.map((q, i) => (
-            <View key={i} style={styles.lineBlock}>
+            <Box key={i} style={styles.lineBlock}>
               <Text style={styles.bodyLine}>{q}</Text>
-            </View>
+            </Box>
           ))}
         </Section>
       ) : null}

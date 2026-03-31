@@ -7,14 +7,14 @@ export function browseGridMetaRu(card: LocalizedCard): string {
   if (s && s !== "Trump" && s in SUIT_LABEL_RU) {
     return SUIT_LABEL_RU[s as keyof typeof SUIT_LABEL_RU];
   }
-  return ARCANA_LABEL_RU["Major Arcana"] ?? "Старшие арканы";
+  return ARCANA_LABEL_RU["Major Arcana"] ?? "Старшие";
 }
 
 export function browseCardSubtitleRu(card: LocalizedCard): string {
   const arcana =
     ARCANA_LABEL_RU[card.arcana] ??
     (card.arcana === "Major Arcana"
-      ? "Старшие арканы"
+      ? "Старшие"
       : card.arcana === "Minor Arcana"
         ? "Младшие арканы"
         : card.arcana);
@@ -29,7 +29,7 @@ export function getMetaBadges(card: LocalizedCard): CardMetaBadge[] {
   const arcana =
     ARCANA_LABEL_RU[card.arcana] ??
     (card.arcana === "Major Arcana"
-      ? "Старшие арканы"
+      ? "Старшие"
       : card.arcana === "Minor Arcana"
         ? "Младшие арканы"
         : card.arcana);

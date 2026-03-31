@@ -1,5 +1,8 @@
 import { useMemo } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet } from "@/lib/platform";
+
+import { Box } from "@/components/ui/box";
+import { Text } from "@/components/ui/text";
 
 import { useDailyCountdown } from "../hooks/useDailyCountdown";
 import { useI18n } from "../i18n/I18nContext";
@@ -73,10 +76,10 @@ export function DailyResetCountdown({ embedded = false }: Props) {
   );
 
   if (embedded) {
-    return <View style={styles.embeddedRoot}>{body}</View>;
+    return <Box style={styles.embeddedRoot}>{body}</Box>;
   }
 
   return (
-    <View style={[styles.box, theme.shadows.cardPanel]}>{body}</View>
+    <Box style={[styles.box, theme.shadows.cardPanel]}>{body}</Box>
   );
 }

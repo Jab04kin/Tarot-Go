@@ -1,4 +1,4 @@
-import { Platform, Share } from "react-native";
+import { Platform, Share } from "@/lib/platform";
 
 import { copyToClipboard } from "./clipboardCopy";
 

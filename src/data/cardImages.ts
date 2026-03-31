@@ -1,7 +1,15 @@
-import type { ImageSourcePropType } from "react-native";
+import type { ImageSourcePropType } from "@/components/ui/image";
+
+import type { DeckId } from "./deckConfig";
+import { marseilleByImg, riderWaiteByImg } from "./deckImageMaps";
 
 import placeholder from "../../assets/icon.png";
 
-export function getCardImageSource(_imgFileName: string): ImageSourcePropType {
-  return placeholder;
+export function resolveCardImage(
+  deckId: DeckId,
+  imgFileName: string
+): ImageSourcePropType {
+  const primary = deckId === "marseille" ? marseilleByImg : riderWaiteByImg;
+  const src = primary[imgFileName] ?? riderWaiteByImg[imgFileName];
+  return src ?? placeholder;
 }

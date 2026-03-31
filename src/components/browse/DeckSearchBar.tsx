@@ -1,14 +1,10 @@
-import { LinearGradient } from "expo-linear-gradient";
 import { useMemo } from "react";
-import {
-  Platform,
-  StyleSheet,
-  TextInput,
-  View,
-  type TextStyle,
-} from "react-native";
+import { TextInput } from "@/components/ui/text-input";
+import { Platform, StyleSheet } from "@/lib/platform";
+import type { TextStyle } from "@/lib/platform";
 
-import { lgColors } from "../../lib/linearGradientProps";
+import { Box } from "@/components/ui/box";
+
 import { appFontFamily } from "../../theme/applyTextDefaults";
 import { useTheme } from "../../theme/ThemeContext";
 
@@ -32,7 +28,6 @@ export function DeckSearchBar({
   accessibilityLabel,
 }: Props) {
   const { theme } = useTheme();
-  const shell = theme.grad.searchShell;
 
   const styles = useMemo(
     () =>
@@ -43,30 +38,17 @@ export function DeckSearchBar({
           borderRadius: 18,
           padding: 3,
           overflow: "hidden",
-          borderTopWidth: 2,
-          borderTopColor: theme.colors.rimTop,
-          borderBottomWidth: 1,
-          borderBottomColor: theme.colors.rimBottom,
-          borderLeftWidth: 1,
-          borderRightWidth: 1,
-          borderLeftColor: theme.colors.border,
-          borderRightColor: theme.colors.border,
-        },
-        shellFocused: {
-          borderTopColor: theme.colors.accent,
-          borderBottomColor: theme.colors.accent,
-          borderLeftColor: theme.colors.accent,
-          borderRightColor: theme.colors.accent,
+          borderWidth: 1,
+          borderColor: focused ? theme.colors.accent : theme.colors.border,
+          backgroundColor: theme.colors.bgElevated,
           ...Platform.select({
-            web: {
-              boxShadow: `0 0 0 3px ${theme.colors.focusRing}`,
-            },
+            web: focused
+              ? {
+                  boxShadow: `0 0 0 3px ${theme.colors.focusRing}`,
+                }
+              : {},
             default: {},
           }),
-        },
-        shellGrad: {
-          borderRadius: 15,
-          overflow: "hidden",
         },
         input: {
           borderRadius: 14,
@@ -84,40 +66,23 @@ export function DeckSearchBar({
             : {}),
         },
       }),
-    [theme.colors]
+    [focused, theme.colors]
   );
 
-  const gradColors = focused
-    ? ([theme.colors.bgElevated, theme.colors.searchFocusedTail] as const)
-    : shell.colors;
-
   return (
-    <View
-      style={[
-        styles.shellOuter,
-        theme.shadows.input,
-        focused && styles.shellFocused,
-      ]}
-    >
-      <LinearGradient
-        colors={lgColors([...gradColors])}
-        start={shell.start}
-        end={shell.end}
-        style={styles.shellGrad}
-      >
-        <TextInput
-          style={styles.input}
-          placeholder={placeholder}
-          placeholderTextColor={theme.colors.inkMuted}
-          value={value}
-          onChangeText={onChangeText}
-          onFocus={onFocus}
-          onBlur={onBlur}
-          accessibilityLabel={accessibilityLabel}
-          autoCorrect={false}
-          autoCapitalize="none"
-        />
-      </LinearGradient>
-    </View>
+    <Box style={[styles.shellOuter, theme.shadows.input]}>
+      <TextInput
+        style={styles.input}
+        placeholder={placeholder}
+        placeholderTextColor={theme.colors.inkMuted}
+        value={value}
+        onChangeText={onChangeText}
+        onFocus={onFocus}
+        onBlur={onBlur}
+        accessibilityLabel={accessibilityLabel}
+        autoCorrect={false}
+        autoCapitalize="none"
+      />
+    </Box>
   );
 }

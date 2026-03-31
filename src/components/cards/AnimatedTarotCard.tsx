@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { Animated, Easing, Platform } from "react-native";
+import { Animated, Easing, Platform } from "@/lib/platform";
 import type { ComponentProps } from "react";
 
 import { FlipCard } from "../FlipCard";
@@ -37,6 +37,11 @@ export function AnimatedTarotCard(props: Props) {
         props.compact && {
           width: "100%",
           minWidth: 0,
+        },
+        props.compact && props.columnStretch && {
+          flex: 1,
+          minHeight: 0,
+          alignSelf: "stretch",
         },
       ]}
     >

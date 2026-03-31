@@ -1,4 +1,6 @@
-import { Platform, Text, TextInput } from "react-native";
+import { Text, TextInput } from "react-native";
+
+import { Platform } from "@/lib/platform";
 
 let applied = false;
 

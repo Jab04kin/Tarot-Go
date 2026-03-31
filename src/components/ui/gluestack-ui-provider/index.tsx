@@ -1,8 +1,11 @@
 import React, { useEffect } from 'react';
-import { View, ViewProps } from 'react-native';
+import type { ColorSchemeName, ViewProps } from 'react-native';
+
+import { Appearance } from '@/lib/platform';
 import { OverlayProvider } from '@gluestack-ui/core/overlay/creator';
 import { ToastProvider } from '@gluestack-ui/core/toast/creator';
-import { Appearance, ColorSchemeName } from "react-native";
+
+import { Box } from '@/components/ui/box';
 
 export type ModeType = 'light' | 'dark' | 'system';
 
@@ -19,7 +22,7 @@ export function GluestackUIProvider({
   }, [mode]);
 
   return (
-    <View
+    <Box
       style={[
         { flex: 1, height: '100%', width: '100%' },
         props.style,
@@ -28,6 +31,6 @@ export function GluestackUIProvider({
       <OverlayProvider>
         <ToastProvider>{props.children}</ToastProvider>
       </OverlayProvider>
-    </View>
+    </Box>
   );
 }

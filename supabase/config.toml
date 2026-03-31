@@ -1,0 +1,3 @@
+# https://supabase.com/docs/guides/functions
+[functions.gemini-proxy]
+verify_jwt = false

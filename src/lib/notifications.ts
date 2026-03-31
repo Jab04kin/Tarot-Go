@@ -1,5 +1,5 @@
 import Constants from "expo-constants";
-import { Platform } from "react-native";
+import { Platform } from "@/lib/platform";
 
 type NotificationsMod = typeof import("expo-notifications");
 
@@ -62,14 +62,29 @@ export async function scheduleDailyTarot(hour: number, minute: number): Promise<
   if (!Notifications) return;
   await ensureAndroidChannel();
   await cancelAllScheduled();
+  const androidExtra =
+    Platform.OS === "android" ? { channelId: "default" as const } : {};
   await Notifications.scheduleNotificationAsync({
     content: {
       title: "Tarot Go",
       body: "Загляни в карту дня",
-      ...(Platform.OS === "android" ? { channelId: "default" } : {}),
+      ...androidExtra,
     },
     trigger: {
       type: Notifications.SchedulableTriggerInputTypes.DAILY,
+      hour,
+      minute,
+    },
+  });
+  await Notifications.scheduleNotificationAsync({
+    content: {
+      title: "Tarot Go",
+      body: "Новая колода недели — открой раздел «Неделя»",
+      ...androidExtra,
+    },
+    trigger: {
+      type: Notifications.SchedulableTriggerInputTypes.WEEKLY,
+      weekday: 2,
       hour,
       minute,
     },

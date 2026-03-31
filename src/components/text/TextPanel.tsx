@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
 import { useMemo } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet } from "@/lib/platform";
+
+import { Box } from "@/components/ui/box";
+import { Text } from "@/components/ui/text";
 
 import { appFontFamily } from "../../theme/applyTextDefaults";
 import { useTheme } from "../../theme/ThemeContext";
@@ -53,10 +56,10 @@ export function TextPanel({ title, hint, children }: Props) {
   );
 
   return (
-    <View style={[styles.panel, theme.shadows.cardPanel]}>
+    <Box style={[styles.panel, theme.shadows.cardPanel]}>
       <Text style={styles.panelTitle}>{title}</Text>
       <Text style={styles.panelHint}>{hint}</Text>
       {children}
-    </View>
+    </Box>
   );
 }

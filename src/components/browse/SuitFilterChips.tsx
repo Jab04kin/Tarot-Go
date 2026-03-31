@@ -1,5 +1,8 @@
 import { useMemo } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet } from "@/lib/platform";
+
+import { Box } from "@/components/ui/box";
+import { Text } from "@/components/ui/text";
 
 import { useI18n } from "../../i18n/I18nContext";
 import { useTheme } from "../../theme/ThemeContext";
@@ -45,6 +48,7 @@ export function SuitFilterChips({ value, onChange }: Props) {
           flexWrap: "wrap",
           gap: 8,
           marginBottom: 8,
+          alignItems: "flex-start",
         },
       }),
     [theme.colors]
@@ -53,7 +57,7 @@ export function SuitFilterChips({ value, onChange }: Props) {
   return (
     <>
       <Text style={styles.caption}>{t.browse.suitFilterCaption}</Text>
-      <View style={styles.row}>
+      <Box style={styles.row}>
         {chips.map((x) => {
           const selected =
             x.key === null ? value === null : value === x.key;
@@ -67,7 +71,7 @@ export function SuitFilterChips({ value, onChange }: Props) {
             />
           );
         })}
-      </View>
+      </Box>
     </>
   );
 }

@@ -1,5 +1,8 @@
 import { useMemo } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet } from "@/lib/platform";
+
+import { Box } from "@/components/ui/box";
+import { Text } from "@/components/ui/text";
 
 import { SUIT_GUIDE_ROWS } from "../../data/suitGuide";
 import { useI18n } from "../../i18n/I18nContext";
@@ -75,22 +78,22 @@ export function SuitGuideTable() {
   return (
     <>
       <Text style={styles.guideTitle}>{t.suitGuide.title}</Text>
-      <View style={[styles.table, theme.shadows.cardPanel]}>
-        <View style={[styles.tr, styles.trHead]}>
+      <Box style={[styles.table, theme.shadows.cardPanel]}>
+        <Box style={[styles.tr, styles.trHead]}>
           <Text style={[styles.th, styles.colSuit]}>{t.suitGuide.colSuit}</Text>
           <Text style={[styles.th, styles.colEl]}>{t.suitGuide.colElement}</Text>
           <Text style={[styles.th, styles.colAbout]}>{t.suitGuide.colAbout}</Text>
-        </View>
+        </Box>
         {SUIT_GUIDE_ROWS.map((row) => (
-          <View key={row.suitKey} style={styles.tr}>
+          <Box key={row.suitKey} style={styles.tr}>
             <Text style={[styles.td, styles.colSuit]}>
               {row.nameRu} ({row.nameEn})
             </Text>
             <Text style={[styles.td, styles.colEl]}>{row.element}</Text>
             <Text style={[styles.td, styles.colAbout]}>{row.about}</Text>
-          </View>
+          </Box>
         ))}
-      </View>
+      </Box>
     </>
   );
 }

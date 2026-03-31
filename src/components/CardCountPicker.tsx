@@ -1,5 +1,8 @@
 import { useMemo } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet } from "@/lib/platform";
+
+import { Box } from "@/components/ui/box";
+import { Text } from "@/components/ui/text";
 
 import { useI18n } from "../i18n/I18nContext";
 import { useTheme } from "../theme/ThemeContext";
@@ -68,7 +71,7 @@ export function CardCountPicker({
   );
 
   return (
-    <View
+    <Box
       style={[
         styles.wrap,
         !embedded && theme.shadows.cardPanel,
@@ -76,7 +79,7 @@ export function CardCountPicker({
       ]}
     >
       <Text style={styles.caption}>{t.pickers.cardCountCaption}</Text>
-      <View style={styles.row}>
+      <Box style={styles.row}>
         <Text style={styles.label}>{t.pickers.cardsPrefix}</Text>
         {choices.map((n) => (
           <FilterChipButton
@@ -87,7 +90,7 @@ export function CardCountPicker({
             accessibilityLabel={t.pickers.cardCountA11y(n)}
           />
         ))}
-      </View>
-    </View>
+      </Box>
+    </Box>
   );
 }

@@ -1,24 +1,32 @@
-import { LinearGradient } from "expo-linear-gradient";
 import type { RefObject } from "react";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { ComponentRef } from "react";
+
+import { Box } from "@/components/ui/box";
+import { Image } from "@/components/ui/image";
+import type { ImageSourcePropType } from "@/components/ui/image";
+import { Image as RNImage } from "react-native";
+import type { ImageStyle } from "react-native";
+import type { ScrollViewRef } from "@/components/ui/ScrollView";
 import {
   Animated,
   Easing,
-  Image,
   Platform,
-  Pressable,
-  ScrollView,
   StyleSheet,
-  Text,
-  View,
   useWindowDimensions,
-  type ImageSourcePropType,
-  type ViewStyle,
-} from "react-native";
+  View,
+} from "@/lib/platform";
+import type { ViewStyle } from "@/lib/platform";
+import { Pressable } from "@/components/ui/pressable";
+import { Text } from "@/components/ui/text";
 
-import { lgColors, lgLocations } from "../lib/linearGradientProps";
+import { useDeck } from "@/context/DeckContext";
+import { useSoundSettings } from "@/context/SoundSettingsContext";
+import { deckBackByDeckId } from "../data/deckImageMaps";
+import { hapticFlip } from "../lib/haptics";
 import { scrollCardBlockIntoView } from "../lib/scrollCardIntoView";
 import { useI18n } from "../i18n/I18nContext";
+import { WEB_APP_MAX_WIDTH } from "../theme/layout";
 import { useTheme } from "../theme/ThemeContext";
 import { pressScale } from "../theme/pressFeedback";
 
@@ -29,18 +37,73 @@ type Props = {
   onOpenDetail: () => void;
   snippet?: string;
   compact?: boolean;
-  scrollViewRef?: RefObject<ScrollView | null>;
+  /** Ряд из 3 карт: одинаковая высота колонок, «Подробнее» внизу в одну линию */
+  columnStretch?: boolean;
+  scrollViewRef?: RefObject<ScrollViewRef | null>;
 };
 
 const CARD_W = 212;
 const CARD_H = 338;
 const DURATION = 420;
-const ROW3_MAX_W = 560;
-
 const webPerspective: ViewStyle | null =
   Platform.OS === "web"
     ? ({ perspective: 1200 } as unknown as ViewStyle)
     : null;
+
+function flipCardSourceUri(source: ImageSourcePropType): string | undefined {
+  if (typeof source === "number") {
+    return RNImage.resolveAssetSource(source)?.uri;
+  }
+  if (
+    typeof source === "object" &&
+    source !== null &&
+    !Array.isArray(source) &&
+    "uri" in source
+  ) {
+    const u = (source as { uri?: string }).uri;
+    if (typeof u === "string") return u;
+  }
+  return undefined;
+}
+
+function FlipCardFaceImg({
+  source,
+  style,
+  resizeMode,
+}: {
+  source: ImageSourcePropType;
+  style: ImageStyle;
+  resizeMode: "cover" | "contain";
+}) {
+  if (Platform.OS === "web") {
+    const uri = flipCardSourceUri(source);
+    if (uri) {
+      const flat = StyleSheet.flatten(style) as ImageStyle;
+      return (
+        <img
+          alt=""
+          draggable={false}
+          src={uri}
+          style={{
+            display: "block",
+            width: flat.width as number,
+            height: flat.height as number,
+            borderRadius: flat.borderRadius,
+            objectFit: resizeMode,
+            objectPosition: "center",
+            ...(typeof flat.borderWidth === "number" &&
+              flat.borderColor != null && {
+                borderWidth: flat.borderWidth,
+                borderStyle: "solid",
+                borderColor: String(flat.borderColor),
+              }),
+          }}
+        />
+      );
+    }
+  }
+  return <Image source={source} resizeMode={resizeMode} style={style} />;
+}
 
 export function FlipCard({
   label,
@@ -49,19 +112,21 @@ export function FlipCard({
   onOpenDetail,
   snippet,
   compact = false,
+  columnStretch = false,
   scrollViewRef,
 }: Props) {
   const { t } = useI18n();
   const { theme } = useTheme();
+  const { deckId } = useDeck();
+  const { playFlipSound, vibrationEnabled } = useSoundSettings();
   const { width: winW, height: winH } = useWindowDimensions();
-  const wrapRef = useRef<View>(null);
-  const gloss = theme.grad.surfaceGloss;
+  const wrapRef = useRef<ComponentRef<typeof Box>>(null);
   const spin = useRef(new Animated.Value(0)).current;
   const [faceUp, setFaceUp] = useState(false);
 
   const scale = useMemo(() => {
     if (!compact) return 1;
-    const maxContent = Math.min(winW, ROW3_MAX_W);
+    const maxContent = Math.min(winW, WEB_APP_MAX_WIDTH);
     const inner = maxContent - 32 - 16;
     const cell = inner / 3;
     return Math.max(0.36, Math.min(0.9, (cell / CARD_W) * 0.94));
@@ -69,17 +134,7 @@ export function FlipCard({
 
   const cw = Math.round(CARD_W * scale);
   const ch = Math.round(CARD_H * scale);
-  const imgW = Math.round(CARD_W * 0.82 * scale);
-  const imgH = Math.round(CARD_H * 0.72 * scale);
   const faceR = compact ? Math.max(10, Math.round(14 * scale)) : 16;
-
-  const backGrad = useMemo(
-    () =>
-      theme.mode === "dark"
-        ? (["#403060", theme.colors.cardBack, "#0a0610"] as const)
-        : (["#8a5044", theme.colors.cardBack, "#140c0a"] as const),
-    [theme.mode, theme.colors.cardBack]
-  );
 
   const styles = useMemo(
     () =>
@@ -88,13 +143,32 @@ export function FlipCard({
           marginBottom: compact ? 10 : 22,
           width: "100%",
           maxWidth: compact ? undefined : 360,
-          alignSelf: compact ? "stretch" : "center",
+          alignSelf:
+            compact && columnStretch ? "stretch" : compact ? "flex-start" : "center",
           minWidth: compact ? 0 : undefined,
           flexDirection: "column",
+          ...(compact && columnStretch
+            ? { flex: 1, minHeight: 0, alignSelf: "stretch" as const }
+            : {}),
         },
         compactFaceUp: {
           width: "100%",
           minWidth: 0,
+          flexShrink: 0,
+          alignItems: "stretch",
+        },
+        compactFaceUpStretch: {
+          width: "100%",
+          flex: 1,
+          minHeight: 0,
+          alignItems: "stretch",
+          justifyContent: "flex-start",
+        },
+        snippetGrow: {
+          flex: 1,
+          minHeight: 0,
+          minWidth: 0,
+          width: "100%",
         },
         labelPill: {
           alignSelf: "center",
@@ -117,15 +191,23 @@ export function FlipCard({
         },
         hit: {
           borderRadius: 16,
-          alignSelf: compact ? "stretch" : "center",
+          alignSelf: "center",
           width: compact ? "100%" : undefined,
+          flexShrink: 0,
+          ...(Platform.OS === "web"
+            ? { overflow: "visible" as const }
+            : {}),
         },
         perspective: {
           alignSelf: "center",
           alignItems: "center",
+          overflow: Platform.OS === "web" ? "visible" : "hidden",
         },
         cube: {
           position: "relative",
+          ...(Platform.OS === "web"
+            ? ({ transformStyle: "preserve-3d" } as ViewStyle)
+            : {}),
         },
         face: {
           position: "absolute",
@@ -135,69 +217,11 @@ export function FlipCard({
           backfaceVisibility: "hidden",
         },
         back: {
-          alignItems: "center",
-          justifyContent: "center",
           borderWidth: compact ? 2 : 3,
-          borderColor: theme.colors.gold,
-          borderTopColor: "rgba(255,220,140,0.95)",
-          borderBottomColor: "rgba(160,120,40,0.9)",
-        },
-        backGloss: {
-          ...StyleSheet.absoluteFillObject,
-          opacity: 0.5,
-          pointerEvents: "none",
-        },
-        backFrame: {
-          position: "absolute",
-          left: "8%",
-          right: "8%",
-          top: "10%",
-          bottom: "10%",
-          borderRadius: 10,
-          borderWidth: 2,
-          borderColor: "rgba(228,192,74,0.55)",
-          zIndex: 1,
-        },
-        backMark: {
-          color: theme.colors.gold,
-          opacity: 0.45,
-          marginBottom: 6,
-          zIndex: 1,
-        },
-        backWord: {
-          fontWeight: "700",
-          letterSpacing: 4,
-          color: "rgba(255,255,255,0.6)",
-          textTransform: "uppercase",
-          zIndex: 1,
+          borderColor: theme.colors.border,
         },
         front: {
-          backgroundColor: theme.colors.bgElevated,
-          borderWidth: compact ? 1 : 2,
-          borderColor: theme.colors.border,
-          borderTopColor: theme.colors.rimTop,
-          borderBottomColor: theme.colors.rimBottom,
           transform: [{ rotateY: "180deg" }],
-        },
-        frontInner: {
-          flex: 1,
-          alignItems: "center",
-          justifyContent: "flex-start",
-          paddingVertical: compact ? 6 : 10,
-          paddingHorizontal: compact ? 4 : 6,
-        },
-        frontGloss: {
-          ...StyleSheet.absoluteFillObject,
-          opacity: 0.35,
-          pointerEvents: "none",
-        },
-        name: {
-          marginTop: compact ? 4 : 6,
-          fontSize: compact ? 13 : 15,
-          fontWeight: "700",
-          color: theme.colors.ink,
-          textAlign: "center",
-          paddingHorizontal: compact ? 2 : 6,
         },
         faceTitle: {
           marginTop: compact ? 8 : 14,
@@ -216,9 +240,10 @@ export function FlipCard({
           lineHeight: compact ? 22 : 21,
           textAlign: "center",
           paddingHorizontal: compact ? 4 : 8,
+          ...(compact && columnStretch ? { flexShrink: 1 } : {}),
         },
         more: {
-          marginTop: compact ? 8 : 12,
+          marginTop: compact && columnStretch ? 0 : compact ? 8 : 12,
           alignSelf: "center",
           paddingHorizontal: compact ? 14 : 22,
           paddingVertical: compact ? 10 : 12,
@@ -234,12 +259,21 @@ export function FlipCard({
           textAlign: "center",
         },
       }),
-    [compact, theme.colors]
+    [columnStretch, compact, theme.colors]
   );
 
   const faceBox = { width: cw, height: ch, borderRadius: faceR };
-  const backMarkSize = Math.round(40 * scale);
-  const backWordSize = Math.max(8, Math.round(13 * scale));
+  const backSource = deckBackByDeckId[deckId];
+  const cardImgRect = useMemo(
+    () => ({
+      width: cw,
+      height: ch,
+      borderRadius: faceR,
+    }),
+    [cw, ch, faceR]
+  );
+  const backUri =
+    Platform.OS === "web" ? flipCardSourceUri(backSource) : undefined;
 
   const rotate = spin.interpolate({
     inputRange: [0, 1],
@@ -255,6 +289,8 @@ export function FlipCard({
   }, [faceUp, scrollViewRef, winH]);
 
   const flip = () => {
+    if (vibrationEnabled) void hapticFlip();
+    playFlipSound();
     const next = faceUp ? 0 : 1;
     Animated.timing(spin, {
       toValue: next,
@@ -267,12 +303,18 @@ export function FlipCard({
   };
 
   return (
-    <View ref={wrapRef} style={styles.wrap} collapsable={false}>
-      <View style={[styles.labelPill, theme.shadows.chipOn]}>
-        <Text style={styles.labelTxt} numberOfLines={compact ? 2 : undefined}>
-          {label}
-        </Text>
-      </View>
+    <Box
+      ref={wrapRef}
+      style={styles.wrap}
+      {...(Platform.OS !== "web" ? { collapsable: false } : {})}
+    >
+      {label.trim().length > 0 ? (
+        <Box style={[styles.labelPill, theme.shadows.chipOn]}>
+          <Text style={styles.labelTxt} numberOfLines={compact ? 2 : undefined}>
+            {label}
+          </Text>
+        </Box>
+      ) : null}
 
       <Pressable
         onPress={flip}
@@ -282,71 +324,85 @@ export function FlipCard({
         }
         style={({ pressed }) => [
           styles.hit,
-          theme.shadows.cardSoft,
+          !compact && theme.shadows.cardSoft,
           pressed && pressScale,
         ]}
       >
-        <View style={[styles.perspective, { width: cw }, webPerspective]}>
+        <View
+          style={[styles.perspective, { width: cw, height: ch }, webPerspective]}
+        >
           <Animated.View
             style={[styles.cube, faceBox, { transform: [{ rotateY: rotate }] }]}
           >
-            <View
-              style={[styles.face, styles.back, faceBox]}
-              accessible={false}
-            >
-              <LinearGradient
-                colors={lgColors([...backGrad])}
-                start={{ x: 0.5, y: 0 }}
-                end={{ x: 0.5, y: 1 }}
-                style={StyleSheet.absoluteFillObject}
+            {Platform.OS === "web" && backUri ? (
+              <img
+                alt=""
+                draggable={false}
+                src={backUri}
+                style={{
+                  position: "absolute",
+                  left: 0,
+                  top: 0,
+                  display: "block",
+                  width: cw,
+                  height: ch,
+                  borderRadius: faceR,
+                  borderWidth: compact ? 2 : 3,
+                  borderStyle: "solid",
+                  borderColor: theme.colors.border,
+                  objectFit: "cover",
+                  objectPosition: "center",
+                  backfaceVisibility: "hidden",
+                  overflow: "hidden",
+                }}
               />
-              <LinearGradient
-                colors={lgColors(gloss.colors)}
-                locations={lgLocations(gloss.locations)}
-                start={gloss.start}
-                end={gloss.end}
-                style={styles.backGloss}
+            ) : (
+              <Image
+                accessible={false}
+                source={backSource}
+                resizeMode="cover"
+                style={[styles.face, styles.back, faceBox]}
               />
-              <View style={styles.backFrame} />
-              <Text style={[styles.backMark, { fontSize: backMarkSize }]}>✦</Text>
-              <Text style={[styles.backWord, { fontSize: backWordSize }]}>
-                {t.flipCard.backWord}
-              </Text>
-            </View>
+            )}
             <View style={[styles.face, styles.front, faceBox]}>
-              <LinearGradient
-                colors={lgColors(gloss.colors)}
-                locations={lgLocations(gloss.locations)}
-                start={gloss.start}
-                end={gloss.end}
-                style={styles.frontGloss}
+              <FlipCardFaceImg
+                source={faceSource}
+                resizeMode="contain"
+                style={cardImgRect}
               />
-              <View style={styles.frontInner}>
-                <Image
-                  source={faceSource}
-                  style={{ width: imgW, height: imgH }}
-                  resizeMode="contain"
-                />
-                <Text style={styles.name} numberOfLines={compact ? 3 : 2}>
-                  {cardName}
-                </Text>
-              </View>
             </View>
           </Animated.View>
         </View>
       </Pressable>
 
       {faceUp ? (
-        <View
-          style={compact ? styles.compactFaceUp : undefined}
+        <Box
+          style={
+            compact && columnStretch
+              ? styles.compactFaceUpStretch
+              : compact
+                ? styles.compactFaceUp
+                : undefined
+          }
         >
           <Text style={styles.faceTitle} accessibilityRole="header">
             {cardName}
           </Text>
           {snippet ? (
-            <Text style={styles.snippet} numberOfLines={compact ? 4 : undefined}>
-              {snippet}
-            </Text>
+            <Box
+              style={
+                compact && columnStretch ? styles.snippetGrow : undefined
+              }
+            >
+              <Text
+                style={styles.snippet}
+                numberOfLines={compact ? 4 : undefined}
+              >
+                {snippet.replace(/\s+/g, " ").trim()}
+              </Text>
+            </Box>
+          ) : compact && columnStretch ? (
+            <Box style={styles.snippetGrow} />
           ) : null}
           <Pressable
             style={({ pressed }) => [
@@ -359,8 +415,8 @@ export function FlipCard({
           >
             <Text style={styles.moreTxt}>{t.flipCard.more}</Text>
           </Pressable>
-        </View>
+        </Box>
       ) : null}
-    </View>
+    </Box>
   );
 }

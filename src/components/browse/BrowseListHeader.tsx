@@ -1,5 +1,7 @@
 import { useMemo } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet } from "@/lib/platform";
+
+import { Box } from "@/components/ui/box";
 
 import { useTheme } from "../../theme/ThemeContext";
 
@@ -22,8 +24,8 @@ export function BrowseListHeader() {
   );
 
   return (
-    <View style={styles.listHeader}>
+    <Box style={styles.listHeader}>
       <SuitGuideTable />
-    </View>
+    </Box>
   );
 }

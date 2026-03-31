@@ -1,4 +1,6 @@
-import { Platform, type ViewStyle } from "react-native";
+import type { ViewStyle } from "@/lib/platform";
+
+import { Platform } from "@/lib/platform";
 
 export type ThemeShadows = {
   cardFloat: ViewStyle;

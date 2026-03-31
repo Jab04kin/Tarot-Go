@@ -1,5 +1,7 @@
 import { useMemo } from "react";
-import { StyleSheet, Text } from "react-native";
+import { StyleSheet } from "@/lib/platform";
+
+import { Text } from "@/components/ui/text";
 
 import { useTheme } from "../../theme/ThemeContext";
 

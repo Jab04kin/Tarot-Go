@@ -1,5 +1,5 @@
 export const ARCANA_LABEL_RU: Record<string, string> = {
-  "Major Arcana": "Старшие арканы",
+  "Major Arcana": "Старшие",
   "Minor Arcana": "Младшие арканы",
 };
 

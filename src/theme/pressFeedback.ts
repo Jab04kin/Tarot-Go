@@ -1,4 +1,4 @@
-import type { ViewStyle } from "react-native";
+import type { ViewStyle } from "@/lib/platform";
 
 export const pressScale: ViewStyle = {
   opacity: 0.9,

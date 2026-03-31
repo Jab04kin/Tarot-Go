@@ -7,15 +7,20 @@ import {
   useRef,
   useState,
 } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { Box } from "@/components/ui/box";
+import { ScrollView, type ScrollViewRef } from "@/components/ui/ScrollView";
+import { StyleSheet } from "@/lib/platform";
 
-import { HeaderShareIconButton } from "../components/HeaderShareIconButton";
-import { CardCountPicker } from "../components/CardCountPicker";
+import { HeaderRightSoundShare } from "../components/HeaderRightSoundShare";
+import { CardSpreadAddButton } from "../components/CardSpreadAddButton";
 import { DateBadges } from "../components/DateBadges";
+import { WeeklyResetCountdown } from "../components/WeeklyResetCountdown";
 import { ScreenScroll } from "../components/ScreenScroll";
 import { AnimatedTarotCard } from "../components/cards/AnimatedTarotCard";
 import { cardByIndex, CARDS } from "../data/deck";
-import { getCardImageSource } from "../data/cardImages";
+import { useCardImage } from "@/context/DeckContext";
+import { Text } from "@/components/ui/text";
+
 import { useI18n } from "../i18n/I18nContext";
 import { shareMessages } from "../i18n/ru";
 import { isoWeekKey } from "../lib/dates";
@@ -37,6 +42,7 @@ type Props = NativeStackScreenProps<RootStackParamList, "Weekly">;
 export function WeeklyScreen({ navigation }: Props) {
   const { t } = useI18n();
   const { theme } = useTheme();
+  const cardImage = useCardImage();
   const panelStyles = useMemo(
     () =>
       StyleSheet.create({
@@ -64,7 +70,7 @@ export function WeeklyScreen({ navigation }: Props) {
   const [weekLine, setWeekLine] = useState("");
   const [loaded, setLoaded] = useState(false);
   const lastPushKey = useRef<string>("");
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewRef>(null);
 
   useEffect(() => {
     void (async () => {
@@ -109,6 +115,10 @@ export function WeeklyScreen({ navigation }: Props) {
     await shareMessage(shareMessages.weekly({ weekLine, n, names }));
   }, [indices, weekLine, n]);
 
+  const addCard = useCallback(() => {
+    setN((prev) => (prev >= 3 ? prev : ((prev + 1) as 1 | 2 | 3)));
+  }, []);
+
   useLayoutEffect(() => {
     if (!loaded || cards.length === 0) {
       navigation.setOptions({ headerRight: undefined });
@@ -116,35 +126,57 @@ export function WeeklyScreen({ navigation }: Props) {
     }
     navigation.setOptions({
       headerRight: () => (
-        <HeaderShareIconButton
-          onPress={() => void onShare()}
-          accessibilityLabel={t.weekly.shareLabel}
+        <HeaderRightSoundShare
+          onOpenSoundSettings={() => navigation.navigate("Settings")}
+          settingsA11y={t.common.soundSettingsA11y}
+          onShare={() => void onShare()}
+          shareA11y={t.weekly.shareLabel}
         />
       ),
     });
-  }, [navigation, loaded, cards.length, onShare, t.weekly.shareLabel]);
+  }, [
+    navigation,
+    loaded,
+    cards.length,
+    onShare,
+    t.weekly.shareLabel,
+    t.common.soundSettingsA11y,
+  ]);
 
   return (
     <ScreenScroll ref={scrollRef} contentContainerStyle={styles.scroll}>
-      <View style={[panelStyles.panel, theme.shadows.cardPanel]}>
+      <Box style={[panelStyles.panel, theme.shadows.cardPanel]}>
         {weekLine ? (
           <>
-            <View style={panelStyles.section}>
+            <Box style={panelStyles.section}>
               <DateBadges
                 mode="weekly"
                 line={weekLine}
                 embeddedInPanel
               />
-            </View>
-            <View style={panelStyles.divider} />
+            </Box>
+            <Box style={panelStyles.divider} />
           </>
         ) : null}
-        <View style={panelStyles.section}>
-          <CardCountPicker embedded value={n} onChange={setN} />
-        </View>
-      </View>
-      {n === 3 ? (
-        <View style={styles.row3}>
+        <Box style={panelStyles.section}>
+          <WeeklyResetCountdown embedded />
+        </Box>
+        <Box style={panelStyles.divider} />
+        <Box style={panelStyles.section}>
+          <Text
+            style={{
+              fontSize: 13,
+              color: theme.colors.inkMuted,
+              lineHeight: 20,
+            }}
+          >
+            {t.pickers.cardSpreadHint}
+          </Text>
+        </Box>
+      </Box>
+      <CardSpreadAddButton visible={n < 3} onPress={addCard} />
+      {n >= 2 ? (
+        <Box style={styles.row3}>
           {cards.map((card, i) => {
             const ct = resolveCardText(card);
             const snippet =
@@ -153,22 +185,23 @@ export function WeeklyScreen({ navigation }: Props) {
                 ? ct.keywords.slice(0, 4).join(" · ")
                 : undefined);
             return (
-              <View key={`${card.img}-${i}`} style={styles.row3Cell}>
+              <Box key={`${card.img}-${i}`} style={styles.row3Cell}>
                 <AnimatedTarotCard
                   compact
+                  columnStretch
                   scrollViewRef={scrollRef}
                   label={labels[i] ?? ""}
-                  faceSource={getCardImageSource(card.img)}
+                  faceSource={cardImage(card.img)}
                   cardName={card.displayName}
                   snippet={snippet}
                   onOpenDetail={() =>
                     navigation.navigate("CardDetail", { cardIndex: indices[i]! })
                   }
                 />
-              </View>
+              </Box>
             );
           })}
-        </View>
+        </Box>
       ) : (
         cards.map((card, i) => {
           const ct = resolveCardText(card);
@@ -182,7 +215,7 @@ export function WeeklyScreen({ navigation }: Props) {
               key={`${card.img}-${i}`}
               scrollViewRef={scrollRef}
               label={labels[i] ?? ""}
-              faceSource={getCardImageSource(card.img)}
+              faceSource={cardImage(card.img)}
               cardName={card.displayName}
               snippet={snippet}
               onOpenDetail={() =>
@@ -201,8 +234,8 @@ const styles = StyleSheet.create({
   row3: {
     flexDirection: "row",
     gap: 8,
-    alignItems: "flex-start",
+    alignItems: "stretch",
     width: "100%",
   },
-  row3Cell: { flex: 1, minWidth: 0, alignSelf: "flex-start" },
+  row3Cell: { flex: 1, minWidth: 0, minHeight: 0, alignSelf: "stretch" },
 });

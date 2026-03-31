@@ -1,4 +1,6 @@
-import type { ViewStyle } from "react-native";
+import type { ViewStyle } from "@/lib/platform";
+
+/** Семантика цветов для RN (StyleSheet). RGB-слой Tailwind: global.css @layer theme — держать в одном контракте с accent/bgElevated/ink. */
 
 import {
   createBubbleInnerShadow,
@@ -44,32 +46,9 @@ export type ThemeColors = {
   homeHeroIcon: string;
 };
 
-export type GradientDef = {
-  colors: readonly string[];
-  locations?: readonly number[];
-  start: { x: number; y: number };
-  end: { x: number; y: number };
-};
-
-export type PageGradient = GradientDef & { locations: readonly number[] };
-
-export type ThemeGradients = {
-  page: PageGradient;
-  hero: GradientDef;
-  button: GradientDef;
-  modeRing: GradientDef;
-  searchShell: GradientDef;
-  surfaceGloss: GradientDef;
-  heroGloss: GradientDef;
-  modeBubbleGloss: GradientDef;
-  iconBubble: readonly [string, string];
-  chevronBubble: readonly [string, string];
-};
-
 export type AppTheme = {
   mode: ThemeMode;
   colors: ThemeColors;
-  grad: ThemeGradients;
   shadows: ThemeShadows;
   statusBar: "light" | "dark";
   header: {
@@ -153,128 +132,6 @@ const darkColors: ThemeColors = {
   homeHeroIcon: "#e0d4ff",
 };
 
-const lightGrad: ThemeGradients = {
-  page: {
-    colors: ["#ffe4d6", "#ffd6c8", "#fff0e8", "#fffaf6", "#ffe8dc"],
-    locations: [0, 0.28, 0.52, 0.78, 1],
-    start: { x: 0.08, y: 0 },
-    end: { x: 0.55, y: 1 },
-  },
-  hero: {
-    colors: ["#ffe8dc", "#ffd4c4", "#f0b8a0"],
-    start: { x: 0.08, y: 0 },
-    end: { x: 0.92, y: 1 },
-  },
-  button: {
-    colors: ["#ff9a78", lightColors.accent, "#9a3220"],
-    start: { x: 0.15, y: 0 },
-    end: { x: 0.85, y: 1 },
-  },
-  modeRing: {
-    colors: ["#fde8e0", "#fce0d4", "#fad6cc"],
-    start: { x: 0, y: 0 },
-    end: { x: 1, y: 1 },
-  },
-  searchShell: {
-    colors: ["#fffaf8", "#ffe8dc"],
-    start: { x: 0, y: 0 },
-    end: { x: 1, y: 1 },
-  },
-  surfaceGloss: {
-    colors: [
-      "rgba(255,255,255,0.55)",
-      "rgba(255,255,255,0.12)",
-      "rgba(255,255,255,0)",
-    ],
-    locations: [0, 0.35, 1],
-    start: { x: 0, y: 0 },
-    end: { x: 0, y: 0.42 },
-  },
-  heroGloss: {
-    colors: [
-      "rgba(255,255,255,0.5)",
-      "rgba(255,255,255,0.14)",
-      "rgba(255,255,255,0)",
-    ],
-    locations: [0, 0.35, 1],
-    start: { x: 0, y: 0 },
-    end: { x: 0, y: 0.42 },
-  },
-  modeBubbleGloss: {
-    colors: [
-      "rgba(255,255,255,0.55)",
-      "rgba(255,255,255,0.12)",
-      "rgba(255,255,255,0)",
-    ],
-    locations: [0, 0.35, 1],
-    start: { x: 0, y: 0 },
-    end: { x: 0, y: 0.42 },
-  },
-  iconBubble: ["#fff9f6", "#f5ebe6"],
-  chevronBubble: ["#f0e0d8", "#e8d6cc"],
-};
-
-const darkGrad: ThemeGradients = {
-  page: {
-    colors: ["#080510", "#100818", "#180c28", "#221038", "#2c1848"],
-    locations: [0, 0.28, 0.52, 0.78, 1],
-    start: { x: 0.08, y: 0 },
-    end: { x: 0.55, y: 1 },
-  },
-  hero: {
-    colors: ["#262030", "#322a42", "#1e1a2a"],
-    start: { x: 0.12, y: 0 },
-    end: { x: 0.88, y: 1 },
-  },
-  button: {
-    colors: ["#d0b8ff", darkColors.accent, "#5030a8"],
-    start: { x: 0.15, y: 0 },
-    end: { x: 0.85, y: 1 },
-  },
-  modeRing: {
-    colors: ["#d2cad8", "#ded8e6", "#d8d2e0"],
-    start: { x: 0, y: 0 },
-    end: { x: 1, y: 1 },
-  },
-  searchShell: {
-    colors: ["#2a2040", "#1a1428"],
-    start: { x: 0, y: 0 },
-    end: { x: 1, y: 1 },
-  },
-  surfaceGloss: {
-    colors: [
-      "rgba(255,255,255,0.14)",
-      "rgba(255,255,255,0.04)",
-      "rgba(255,255,255,0)",
-    ],
-    locations: [0, 0.4, 1],
-    start: { x: 0, y: 0 },
-    end: { x: 0, y: 0.45 },
-  },
-  heroGloss: {
-    colors: [
-      "rgba(255,255,255,0.1)",
-      "rgba(255,255,255,0.03)",
-      "rgba(255,255,255,0)",
-    ],
-    locations: [0, 0.42, 1],
-    start: { x: 0, y: 0 },
-    end: { x: 0, y: 0.48 },
-  },
-  modeBubbleGloss: {
-    colors: [
-      "rgba(255,255,255,0.5)",
-      "rgba(255,255,255,0.14)",
-      "rgba(255,255,255,0)",
-    ],
-    locations: [0, 0.38, 1],
-    start: { x: 0, y: 0 },
-    end: { x: 0, y: 0.4 },
-  },
-  iconBubble: ["#f5f2fa", "#ebe4f8"],
-  chevronBubble: ["#e4dcf2", "#ded6ea"],
-};
-
 const lightHeader = {
   bg: "#fffaf8",
   borderBottom: "#edd0c4",
@@ -294,7 +151,6 @@ export function getAppTheme(mode: ThemeMode): AppTheme {
   return {
     mode,
     colors: isDark ? darkColors : lightColors,
-    grad: isDark ? darkGrad : lightGrad,
     shadows: createShadows(isDark),
     statusBar: isDark ? "light" : "dark",
     header: isDark ? darkHeader : lightHeader,
