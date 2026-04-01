@@ -31,7 +31,16 @@ yarn-error.*
 *.pem
 
 # local env files
+.env
+.env.*
 .env*.local
+
+# cursor/agents
+.agents/
+skills-lock.json
+
+# supabase local
+supabase/.temp/
 
 # typescript
 *.tsbuildinfo

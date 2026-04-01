@@ -11,12 +11,12 @@ type Props = {
 
 const styles = StyleSheet.create({
   root: {
-    marginTop: 4,
-    marginBottom: 18,
-    gap: 18,
+    marginTop: 8,
+    marginBottom: 24,
+    gap: 20,
   },
   stack: {
-    gap: 14,
+    gap: 10,
   },
 });
 
@@ -25,7 +25,8 @@ export function HomeHeroText({ title, children }: Props) {
     <Box className="flex flex-col" style={styles.root}>
       <Text
         accessibilityRole="header"
-        className="text-[32px] font-black tracking-tight text-foreground"
+        className="text-[28px] font-bold tracking-tight text-foreground"
+        style={{ letterSpacing: -0.5 }}
       >
         {title}
       </Text>

@@ -153,7 +153,7 @@ export function CardDetailScreen({ route, navigation }: Props) {
       affirmWrap: {
         paddingVertical: 16,
         paddingHorizontal: 16,
-        borderRadius: 16,
+        borderRadius: 14,
         backgroundColor: theme.colors.accentSoft,
         borderWidth: 1,
         borderColor: theme.colors.accent,

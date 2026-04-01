@@ -88,7 +88,7 @@ function FlipCardFaceImg({
             display: "block",
             width: flat.width as number,
             height: flat.height as number,
-            borderRadius: flat.borderRadius,
+            borderRadius: flat.borderRadius as number | undefined,
             objectFit: resizeMode,
             objectPosition: "center",
             ...(typeof flat.borderWidth === "number" &&
@@ -190,7 +190,7 @@ export function FlipCard({
           textAlign: "center",
         },
         hit: {
-          borderRadius: 16,
+          borderRadius: 14,
           alignSelf: "center",
           width: compact ? "100%" : undefined,
           flexShrink: 0,
@@ -275,7 +275,11 @@ export function FlipCard({
   const backUri =
     Platform.OS === "web" ? flipCardSourceUri(backSource) : undefined;
 
-  const rotate = spin.interpolate({
+  const rotateFront = spin.interpolate({
+    inputRange: [0, 1],
+    outputRange: ["180deg", "360deg"],
+  });
+  const rotateBack = spin.interpolate({
     inputRange: [0, 1],
     outputRange: ["0deg", "180deg"],
   });
@@ -331,47 +335,80 @@ export function FlipCard({
         <View
           style={[styles.perspective, { width: cw, height: ch }, webPerspective]}
         >
-          <Animated.View
-            style={[styles.cube, faceBox, { transform: [{ rotateY: rotate }] }]}
-          >
-            {Platform.OS === "web" && backUri ? (
-              <img
-                alt=""
-                draggable={false}
-                src={backUri}
-                style={{
-                  position: "absolute",
-                  left: 0,
-                  top: 0,
-                  display: "block",
-                  width: cw,
-                  height: ch,
-                  borderRadius: faceR,
-                  borderWidth: compact ? 2 : 3,
-                  borderStyle: "solid",
-                  borderColor: theme.colors.border,
-                  objectFit: "cover",
-                  objectPosition: "center",
-                  backfaceVisibility: "hidden",
-                  overflow: "hidden",
-                }}
-              />
-            ) : (
-              <Image
-                accessible={false}
-                source={backSource}
-                resizeMode="cover"
-                style={[styles.face, styles.back, faceBox]}
-              />
-            )}
-            <View style={[styles.face, styles.front, faceBox]}>
-              <FlipCardFaceImg
-                source={faceSource}
-                resizeMode="contain"
-                style={cardImgRect}
-              />
+          {Platform.OS === "web" ? (
+            <Animated.View
+              style={[styles.cube, faceBox, { transform: [{ rotateY: rotateBack }] }]}
+            >
+              {backUri ? (
+                <img
+                  alt=""
+                  draggable={false}
+                  src={backUri}
+                  style={{
+                    position: "absolute",
+                    left: 0,
+                    top: 0,
+                    display: "block",
+                    width: cw,
+                    height: ch,
+                    borderRadius: faceR,
+                    borderWidth: compact ? 2 : 3,
+                    borderStyle: "solid",
+                    borderColor: theme.colors.border,
+                    objectFit: "cover",
+                    objectPosition: "center",
+                    backfaceVisibility: "hidden",
+                    overflow: "hidden",
+                  }}
+                />
+              ) : (
+                <Image
+                  accessible={false}
+                  source={backSource}
+                  resizeMode="cover"
+                  style={[styles.face, styles.back, faceBox]}
+                />
+              )}
+              <View style={[styles.face, styles.front, faceBox]}>
+                <FlipCardFaceImg
+                  source={faceSource}
+                  resizeMode="contain"
+                  style={cardImgRect}
+                />
+              </View>
+            </Animated.View>
+          ) : (
+            <View style={[{ position: "relative" }, faceBox]}>
+              <Animated.View
+                style={[
+                  styles.face,
+                  styles.back,
+                  faceBox,
+                  { backfaceVisibility: "hidden", transform: [{ rotateY: rotateBack }] },
+                ]}
+              >
+                <Image
+                  accessible={false}
+                  source={backSource}
+                  resizeMode="cover"
+                  style={[{ width: cw, height: ch, borderRadius: faceR }]}
+                />
+              </Animated.View>
+              <Animated.View
+                style={[
+                  styles.face,
+                  faceBox,
+                  { backfaceVisibility: "hidden", transform: [{ rotateY: rotateFront }] },
+                ]}
+              >
+                <FlipCardFaceImg
+                  source={faceSource}
+                  resizeMode="contain"
+                  style={cardImgRect}
+                />
+              </Animated.View>
             </View>
-          </Animated.View>
+          )}
         </View>
       </Pressable>
 

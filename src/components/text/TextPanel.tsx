@@ -22,7 +22,7 @@ export function TextPanel({ title, hint, children }: Props) {
       StyleSheet.create({
         panel: {
           backgroundColor: theme.colors.bgElevated,
-          borderRadius: 18,
+          borderRadius: 14,
           overflow: "hidden",
           borderTopWidth: 2,
           borderTopColor: theme.colors.rimTop,

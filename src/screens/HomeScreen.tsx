@@ -42,6 +42,9 @@ function navigateHomeMode(
     case "Synastry":
       navigation.navigate("Synastry");
       return;
+    case "KarmicBridge":
+      navigation.navigate("KarmicBridge");
+      return;
     case "History":
       navigation.navigate("History");
       return;
@@ -57,6 +60,7 @@ const HOME_MODE_ICONS = [
   "help-circle-outline",
   "orbit-variant",
   "qrcode",
+  "heart-multiple-outline",
   "book-open-variant",
   "history",
   "cog-outline",
@@ -97,8 +101,8 @@ export function HomeScreen({ navigation }: Props) {
 
 const styles = StyleSheet.create({
   scroll: {
-    paddingHorizontal: 10,
-    paddingTop: 8,
-    paddingBottom: 40,
+    paddingHorizontal: 22,
+    paddingTop: 12,
+    paddingBottom: 48,
   },
 });

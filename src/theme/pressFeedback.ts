@@ -1,6 +1,6 @@
 import type { ViewStyle } from "@/lib/platform";
 
 export const pressScale: ViewStyle = {
-  opacity: 0.9,
-  transform: [{ scale: 0.94 }],
+  opacity: 0.85,
+  transform: [{ scale: 0.97 }],
 };

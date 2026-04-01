@@ -32,7 +32,7 @@ export function CardCountPicker({
         wrap: {
           marginVertical: 12,
           padding: 14,
-          borderRadius: 16,
+          borderRadius: 14,
           overflow: "hidden",
           backgroundColor: theme.colors.bgElevated,
           borderWidth: 1,

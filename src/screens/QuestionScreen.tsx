@@ -161,7 +161,7 @@ export function QuestionScreen({ navigation }: Props) {
       setAiText(null);
       const hid = await pushHistory({
         mode: "question",
-        n: next.length,
+        n: next.length as 1 | 2 | 3,
         indices: next,
         label: q.trim() || t.question.historyFallback,
         tags: tagsFromIndices(next),

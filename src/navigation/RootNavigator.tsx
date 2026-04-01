@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from "react";
 import { NavigationContainer, DefaultTheme } from "@react-navigation/native";
 import { Box } from "@/components/ui/box";
-import { Platform } from "@/lib/platform";
+import { Platform, StyleSheet } from "@/lib/platform";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
 import { ru } from "../i18n/ru";
@@ -17,6 +17,7 @@ import { NatalScreen } from "../screens/NatalScreen";
 import { ProfileScreen } from "../screens/ProfileScreen";
 import { SynastryScreen } from "../screens/SynastryScreen";
 import { AdminScreen } from "../screens/AdminScreen";
+import { KarmicBridgeScreen } from "../screens/KarmicBridgeScreen";
 import { SoundSettingsProvider } from "../context/SoundSettingsContext";
 import { WEB_APP_MAX_WIDTH } from "../theme/layout";
 import { useTheme } from "../theme/ThemeContext";
@@ -33,6 +34,7 @@ export type RootStackParamList = {
   Profile: undefined;
   Synastry: undefined;
   Admin: undefined;
+  KarmicBridge: undefined;
   CardDetail: { cardIndex: number };
 };
 
@@ -62,18 +64,18 @@ export function RootNavigator() {
       backgroundColor: theme.header.bg,
       ...Platform.select({
         web: {
-          borderBottomWidth: 1,
+          borderBottomWidth: StyleSheet.hairlineWidth,
           borderBottomColor: theme.header.borderBottom,
           boxShadow: theme.header.webShadow,
         },
         default: {
-          borderBottomWidth: 1,
+          borderBottomWidth: StyleSheet.hairlineWidth,
           borderBottomColor: theme.header.borderBottom,
-          elevation: 8,
+          elevation: 4,
           shadowColor: theme.header.nativeShadow,
-          shadowOffset: { width: 0, height: 3 },
-          shadowOpacity: 0.14,
-          shadowRadius: 10,
+          shadowOffset: { width: 0, height: 2 },
+          shadowOpacity: 0.08,
+          shadowRadius: 6,
         },
       }),
     }),
@@ -170,6 +172,11 @@ export function RootNavigator() {
             name="Admin"
             component={AdminScreen}
             options={{ title: ru.nav.Admin }}
+          />
+          <Stack.Screen
+            name="KarmicBridge"
+            component={KarmicBridgeScreen}
+            options={{ title: ru.nav.KarmicBridge }}
           />
           <Stack.Screen
             name="CardDetail"

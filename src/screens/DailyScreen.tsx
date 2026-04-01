@@ -40,7 +40,7 @@ export function DailyScreen({ navigation }: Props) {
       StyleSheet.create({
         panel: {
           marginBottom: 16,
-          borderRadius: 16,
+          borderRadius: 14,
           overflow: "hidden",
           backgroundColor: theme.colors.bgElevated,
           borderWidth: 1,

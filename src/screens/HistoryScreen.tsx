@@ -14,6 +14,7 @@ import { Button, ButtonText } from "@/components/ui/button";
 
 import { Image } from "@/components/ui/image";
 
+import { TagCloud } from "../components/TagCloud";
 import { cardByIndex } from "../data/deck";
 import { useCardImage } from "../context/DeckContext";
 import { useI18n } from "../i18n/I18nContext";
@@ -134,7 +135,7 @@ export function HistoryScreen({ navigation }: Props) {
         },
         modalCard: {
           backgroundColor: theme.colors.bgElevated,
-          borderRadius: 16,
+          borderRadius: 14,
           padding: 16,
           maxHeight: "80%",
         },
@@ -145,6 +146,11 @@ export function HistoryScreen({ navigation }: Props) {
         },
       }),
     [theme.colors]
+  );
+
+  const allTags = useMemo(
+    () => items.flatMap((it) => it.tags ?? []),
+    [items],
   );
 
   const refresh = useCallback(() => {
@@ -185,6 +191,9 @@ export function HistoryScreen({ navigation }: Props) {
         data={items}
         keyExtractor={(it) => it.id}
         contentContainerStyle={[styles.list, screen.scrollContent, webContentMax]}
+        ListHeaderComponent={
+          allTags.length > 0 ? <TagCloud tags={allTags} /> : null
+        }
         ListEmptyComponent={
           <Text style={styles.empty}>{t.history.empty}</Text>
         }

@@ -28,6 +28,11 @@ import {
   isPremiumActive,
   grantPremiumMonths,
 } from "../lib/storage";
+import {
+  initIAP,
+  purchaseProduct,
+  type IAPProduct,
+} from "../lib/iap";
 import type { RootStackParamList } from "../navigation/RootNavigator";
 import { pressScale } from "../theme/pressFeedback";
 import { useTheme } from "../theme/ThemeContext";
@@ -92,6 +97,7 @@ export function SettingsScreen({ navigation }: Props) {
   const [enabled, setEnabled] = useState(false);
   const [timeDigits, setTimeDigits] = useState("0900");
   const [premiumUntil, setPremiumUntil] = useState<string | null>(null);
+  const [iapProducts, setIapProducts] = useState<IAPProduct[]>([]);
 
   const loadPremium = useCallback(async () => {
     const active = await isPremiumActive();
@@ -101,6 +107,7 @@ export function SettingsScreen({ navigation }: Props) {
 
   useEffect(() => {
     void loadPremium();
+    void initIAP().then(setIapProducts);
   }, [loadPremium]);
 
   const styles = useMemo(
@@ -124,7 +131,7 @@ export function SettingsScreen({ navigation }: Props) {
         hint: { fontSize: 13, color: theme.colors.inkMuted, marginBottom: 12 },
         panel: {
           marginBottom: 20,
-          borderRadius: 16,
+          borderRadius: 14,
           overflow: "hidden",
           backgroundColor: theme.colors.bgElevated,
           borderWidth: 1,
@@ -543,6 +550,13 @@ export function SettingsScreen({ navigation }: Props) {
         >
           <Text style={styles.linkTxt}>{t.settings.openSynastry}</Text>
         </Pressable>
+        <Box style={styles.divider} />
+        <Pressable
+          style={({ pressed }) => [styles.linkRow, pressed && pressScale]}
+          onPress={() => navigation.navigate("KarmicBridge")}
+        >
+          <Text style={styles.linkTxt}>{t.settings.openKarmicBridge}</Text>
+        </Pressable>
         <Pressable
           style={({ pressed }) => [styles.linkRow, pressed && pressScale]}
           onLongPress={() => navigation.navigate("Admin")}
@@ -556,17 +570,36 @@ export function SettingsScreen({ navigation }: Props) {
           <Text style={styles.label}>
             {t.settings.premiumLine(!!premiumUntil, premiumUntil ?? "—")}
           </Text>
-          <Pressable
-            style={({ pressed }) => [pressed && pressScale, { marginTop: 10 }]}
-            onPress={() =>
-              void (async () => {
-                await grantPremiumMonths(1);
-                await loadPremium();
-              })()
-            }
-          >
-            <Text style={styles.linkTxt}>{t.settings.getPremium}</Text>
-          </Pressable>
+          {iapProducts.length > 0 ? (
+            iapProducts.map((p) => (
+              <Pressable
+                key={p.productId}
+                style={({ pressed }) => [pressed && pressScale, { marginTop: 10 }]}
+                onPress={() =>
+                  void (async () => {
+                    await purchaseProduct(p.productId);
+                    await loadPremium();
+                  })()
+                }
+              >
+                <Text style={styles.linkTxt}>
+                  {p.title} — {p.price}
+                </Text>
+              </Pressable>
+            ))
+          ) : (
+            <Pressable
+              style={({ pressed }) => [pressed && pressScale, { marginTop: 10 }]}
+              onPress={() =>
+                void (async () => {
+                  await grantPremiumMonths(1);
+                  await loadPremium();
+                })()
+              }
+            >
+              <Text style={styles.linkTxt}>{t.settings.getPremium}</Text>
+            </Pressable>
+          )}
         </Box>
       </Box>
 

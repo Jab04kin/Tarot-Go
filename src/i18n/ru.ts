@@ -4,6 +4,7 @@ export type HomeModeTarget =
   | "Question"
   | "Natal"
   | "Synastry"
+  | "KarmicBridge"
   | "Browse"
   | "History"
   | "Settings";
@@ -21,6 +22,7 @@ export const ru = {
     Profile: "Профиль",
     Synastry: "Синастрия",
     Admin: "Админ",
+    KarmicBridge: "Кармический мост",
   },
   common: {
     soundSettingsA11y: "Звук и музыка",
@@ -64,6 +66,10 @@ export const ru = {
       {
         title: "Синастрия",
         target: "Synastry" as const,
+      },
+      {
+        title: "Кармический мост",
+        target: "KarmicBridge" as const,
       },
       {
         title: "Колода",
@@ -115,6 +121,7 @@ export const ru = {
     disclaimer:
       "Tarot Go — развлечение и саморефлексия. Это не медицинский,\nюридический и не финансовый совет. Решения принимаешь ты сам.",
     openSynastry: "Синастрия (QR)",
+    openKarmicBridge: "Кармический мост",
     premiumLine: (active: boolean, until: string) =>
       active ? `Премиум до ${until}` : "Премиум не активен",
     getPremium: "Получить премиум на месяц",
@@ -292,6 +299,38 @@ export const ru = {
     badPayload: "Не удалось разобрать QR",
     resultLines: (p: { same: string; suits: string }) =>
       `Общие карты: ${p.same}\nПересечение мастей: ${p.suits}`,
+  },
+  karmicBridge: {
+    title: "Кармический мост",
+    intro:
+      "Экспортируй свою историю в QR — партнёр сканирует. Сравним расклады по дням: совпадения карт и мастей.",
+    entriesCount: (n: number) => `Записей в истории: ${n}`,
+    noHistory: "История пуста — сделай любой расклад.",
+    refresh: "Обновить",
+    partnerSection: "Данные партнёра",
+    pastePlaceholder: "Вставь строку из QR (TAROTBR1:…)",
+    compare: "Сравнить",
+    scanStart: "Сканер QR",
+    scanStop: "Выключить камеру",
+    noCameraPerm: "Нет доступа к камере",
+    badPayload: "Не удалось разобрать данные",
+    partnerLabel: (name: string) => `Партнёр: ${name}`,
+    sameCards: "Общие карты",
+    sameSuits: "Общие масти",
+    noOverlaps: "Совпадений по дням не найдено",
+    globalCards: "Карты, выпадавшие обоим за всё время",
+    tabOnline: "Онлайн",
+    tabQR: "QR (офлайн)",
+    pairActive: "Пара активна. Оба делают расклады — затем сравниваем.",
+    dissolve: "Разорвать пару",
+    inviteSent: "Код для партнёра:",
+    shareCodeHint: "Отправь код партнёру — он введёт его на этом экране.",
+    checkPartner: "Проверить",
+    createInvite: "Создать приглашение",
+    joinSection: "Или введи код партнёра",
+    joinPlaceholder: "Код приглашения",
+    joinPair: "Присоединиться",
+    partnerNoEntries: "Партнёр ещё не загрузил расклады.",
   },
   admin: {
     title: "Админ (локально)",

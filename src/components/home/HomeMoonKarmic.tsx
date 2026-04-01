@@ -33,12 +33,12 @@ export function HomeMoonKarmic() {
     () =>
       StyleSheet.create({
         grad: {
-          borderRadius: 12,
-          paddingVertical: 12,
-          paddingHorizontal: 14,
-          marginBottom: 0,
+          borderRadius: 14,
+          paddingVertical: 14,
+          paddingHorizontal: 16,
+          marginBottom: 2,
           borderWidth: 1,
-          borderColor: "rgba(255,255,255,0.1)",
+          borderColor: "rgba(255,255,255,0.12)",
         },
         moonWidget: { marginBottom: 10 },
         moon: {

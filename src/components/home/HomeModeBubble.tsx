@@ -35,46 +35,60 @@ export function HomeModeBubble({
       StyleSheet.create({
         ring: {
           marginBottom: embedInHero ? 0 : 16,
-          borderRadius: 16,
+          borderRadius: 14,
           overflow: "hidden",
           borderWidth: 1,
-          borderColor: c.border,
+          borderColor: embedInHero
+            ? isDark
+              ? "rgba(255,255,255,0.08)"
+              : "rgba(0,0,0,0.06)"
+            : c.border,
           backgroundColor: c.bgElevated,
         },
         bubble: {
           position: "relative",
           flexDirection: "row",
           alignItems: "center",
-          paddingVertical: embedInHero ? 16 : 15,
-          paddingLeft: embedInHero ? 24 : 15,
-          paddingRight: embedInHero ? 26 : 15,
+          paddingVertical: embedInHero ? 14 : 14,
+          paddingLeft: embedInHero ? 18 : 16,
+          paddingRight: embedInHero ? 16 : 14,
           backgroundColor: embedInHero
             ? isDark
-              ? "rgba(0,0,0,0.42)"
-              : "rgba(255,250,247,0.72)"
+              ? "rgba(0,0,0,0.38)"
+              : "rgba(255,250,247,0.68)"
             : c.modeBubbleBg,
           ...(Platform.OS === "web" ? { cursor: "pointer" as const } : {}),
         },
         iconWrap: {
-          marginRight: embedInHero ? 18 : 12,
+          width: 36,
+          height: 36,
+          borderRadius: 10,
+          marginRight: embedInHero ? 14 : 12,
           alignItems: "center",
           justifyContent: "center",
           flexShrink: 0,
+          backgroundColor: embedInHero
+            ? isDark
+              ? "rgba(255,255,255,0.08)"
+              : "rgba(0,0,0,0.04)"
+            : isDark
+              ? "rgba(167,139,250,0.12)"
+              : "rgba(232,100,68,0.08)",
         },
         rowText: {
           flex: 1,
           minWidth: 0,
-          paddingRight: embedInHero ? 6 : 0,
+          paddingRight: embedInHero ? 4 : 0,
         },
         rowTitle: {
-          fontSize: 17,
-          fontWeight: "800",
+          fontSize: 16,
+          fontWeight: "700",
           color: embedInHero
             ? isDark
               ? "#fff"
               : c.homeHeroInk
             : c.modeBubbleInk,
-          letterSpacing: -0.2,
+          letterSpacing: -0.1,
         },
         chevWrap: {
           alignItems: "center",
@@ -106,7 +120,7 @@ export function HomeModeBubble({
           <ModeBubbleAnimatedIcon
             name={icon}
             color={iconAccent}
-            size={26}
+            size={22}
           />
         </Box>
         <Box style={styles.rowText}>
@@ -115,8 +129,9 @@ export function HomeModeBubble({
         <Box style={styles.chevWrap}>
           <MaterialCommunityIcons
             name="chevron-right"
-            size={22}
+            size={18}
             color={chevronColor}
+            style={{ opacity: 0.5 }}
           />
         </Box>
       </Pressable>
