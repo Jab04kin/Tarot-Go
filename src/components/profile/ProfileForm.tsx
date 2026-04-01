@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Box } from "@/components/ui/box";
 import { Image } from "@/components/ui/image";
 import { TextInput } from "@/components/ui/text-input";
 import { Text } from "@/components/ui/text";
 import { Button, ButtonText } from "@/components/ui/button";
-import { Platform, StyleSheet } from "@/lib/platform";
+import { Pressable } from "@/components/ui/pressable";
+import { Alert, Platform, StyleSheet } from "@/lib/platform";
 
 import { FilterChipButton } from "@/components/ui/FilterChipButton";
 import { useUser } from "@/context/UserContext";
@@ -15,7 +16,9 @@ import {
   isoToBirthDigitsDdMmYyyy,
   parseBirthDateISO,
 } from "@/lib/natal";
+import { pickProfileAvatarImage } from "@/lib/pickProfileAvatar";
 import { getUserProfile, setUserProfile, type UserGender } from "@/lib/storage";
+import { pressScale } from "@/theme/pressFeedback";
 import { useTheme } from "@/theme/ThemeContext";
 
 export function ProfileForm() {
@@ -26,7 +29,13 @@ export function ProfileForm() {
   const [birthDigits, setBirthDigits] = useState("");
   const [gender, setGender] = useState<UserGender | null>(null);
   const [avatar, setAvatar] = useState("");
+  const [pickBusy, setPickBusy] = useState(false);
   const [ready, setReady] = useState(false);
+  const [savePhase, setSavePhase] = useState<"idle" | "saving" | "saved">(
+    "idle",
+  );
+  const savedSnapshotRef = useRef("");
+  const saveFlashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const load = useCallback(async () => {
     const p = await getUserProfile();
@@ -54,17 +63,86 @@ export function ProfileForm() {
     [birthIso]
   );
 
+  const formSnapshot = useCallback(
+    () =>
+      JSON.stringify({
+        n: name.trim(),
+        b: birthDigits.replace(/\D/g, "").slice(0, 8),
+        g: gender,
+        a: avatar.trim(),
+      }),
+    [name, birthDigits, gender, avatar],
+  );
+
+  useEffect(() => {
+    if (savePhase !== "saved") return;
+    if (formSnapshot() !== savedSnapshotRef.current) {
+      setSavePhase("idle");
+    }
+  }, [formSnapshot, savePhase]);
+
+  useEffect(() => {
+    return () => {
+      if (saveFlashTimerRef.current != null) {
+        clearTimeout(saveFlashTimerRef.current);
+      }
+    };
+  }, []);
+
   const save = useCallback(async () => {
     if (!parsedBirth || gender === null || !birthIso) return;
-    await setUserProfile({
-      birthDateISO: birthIso,
-      gender,
-      displayName: name.trim() || undefined,
-      avatarUri: avatar.trim() || undefined,
-    });
-    await refresh();
-    void load();
-  }, [parsedBirth, gender, birthIso, name, avatar, refresh, load]);
+    if (saveFlashTimerRef.current != null) {
+      clearTimeout(saveFlashTimerRef.current);
+      saveFlashTimerRef.current = null;
+    }
+    setSavePhase("saving");
+    try {
+      await setUserProfile({
+        birthDateISO: birthIso,
+        gender,
+        displayName: name.trim() || undefined,
+        avatarUri: avatar.trim() || undefined,
+      });
+      await refresh();
+      await load();
+      savedSnapshotRef.current = formSnapshot();
+      setSavePhase("saved");
+      saveFlashTimerRef.current = setTimeout(() => {
+        saveFlashTimerRef.current = null;
+        setSavePhase((p) => (p === "saved" ? "idle" : p));
+      }, 2500);
+    } catch {
+      setSavePhase("idle");
+    }
+  }, [
+    parsedBirth,
+    gender,
+    birthIso,
+    name,
+    avatar,
+    refresh,
+    load,
+    formSnapshot,
+  ]);
+
+  const onPickAvatar = useCallback(async () => {
+    setPickBusy(true);
+    const r = await pickProfileAvatarImage();
+    setPickBusy(false);
+    if ("error" in r) {
+      if (r.error === "permission_denied") {
+        Alert.alert(
+          t.profile.photoPermissionTitle,
+          t.profile.photoPermissionDenied,
+        );
+        return;
+      }
+      if (r.error === "cancelled") return;
+      Alert.alert(t.profile.photoPermissionTitle, t.profile.photoPickFailed);
+      return;
+    }
+    setAvatar(r.uri);
+  }, [t.profile]);
 
   const styles = useMemo(
     () =>
@@ -110,6 +188,31 @@ export function ProfileForm() {
         avatarImg: { width: 72, height: 72 },
         avatarPlaceholder: {
           fontSize: 28,
+          color: theme.colors.inkMuted,
+        },
+        avatarActions: {
+          flexDirection: "row",
+          flexWrap: "wrap",
+          gap: 10,
+          marginBottom: 10,
+          alignItems: "center",
+        },
+        avatarBtn: {
+          paddingVertical: 10,
+          paddingHorizontal: 14,
+          borderRadius: 12,
+          borderWidth: 1,
+          borderColor: theme.colors.border,
+          backgroundColor: theme.colors.bgElevated,
+        },
+        avatarBtnTxt: {
+          fontSize: 14,
+          fontWeight: "700",
+          color: theme.colors.accent,
+        },
+        avatarBtnGhostTxt: {
+          fontSize: 14,
+          fontWeight: "600",
           color: theme.colors.inkMuted,
         },
       }),
@@ -195,6 +298,34 @@ export function ProfileForm() {
           <Text style={styles.avatarPlaceholder}>?</Text>
         )}
       </Box>
+      <Box style={styles.avatarActions}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t.profile.pickFromGallery}
+          disabled={pickBusy}
+          onPress={() => void onPickAvatar()}
+          style={({ pressed }) => [
+            styles.avatarBtn,
+            pressed && pressScale,
+            pickBusy && { opacity: 0.5 },
+          ]}
+        >
+          <Text style={styles.avatarBtnTxt}>{t.profile.pickFromGallery}</Text>
+        </Pressable>
+        {avatar.trim().length > 0 ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t.profile.removeAvatar}
+            onPress={() => setAvatar("")}
+            style={({ pressed }) => [pressed && pressScale]}
+          >
+            <Text style={styles.avatarBtnGhostTxt}>{t.profile.removeAvatar}</Text>
+          </Pressable>
+        ) : null}
+      </Box>
+      <Text style={[styles.h, { marginTop: 4, color: theme.colors.inkMuted, fontSize: 13 }]}>
+        URL
+      </Text>
       <TextInput
         style={styles.input}
         value={avatar}
@@ -208,9 +339,17 @@ export function ProfileForm() {
       <Button
         onPress={() => void save()}
         className="self-start mb-1"
-        disabled={!parsedBirth || gender === null}
+        disabled={
+          !parsedBirth || gender === null || savePhase === "saving"
+        }
       >
-        <ButtonText>{t.profile.save}</ButtonText>
+        <ButtonText>
+          {savePhase === "saving"
+            ? t.profile.saving
+            : savePhase === "saved"
+              ? t.profile.saved
+              : t.profile.save}
+        </ButtonText>
       </Button>
     </Box>
   );

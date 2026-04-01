@@ -1,6 +1,6 @@
 import { CameraView, useCameraPermissions } from "expo-camera";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import QRCode from "react-native-qrcode-svg";
 import { Box } from "@/components/ui/box";
@@ -11,8 +11,15 @@ import { Button, ButtonText } from "@/components/ui/button";
 import { Platform, StyleSheet } from "@/lib/platform";
 
 import { ScreenScroll } from "../components/ScreenScroll";
+import { useAuth } from "../context/AuthContext";
 import { useUser } from "../context/UserContext";
 import { useI18n } from "../i18n/I18nContext";
+import {
+  copyText,
+  readClipboardText,
+  sharePlainText,
+} from "../lib/clipboardShare";
+import { hapticLight } from "../lib/haptics";
 import {
   analyzeKarmicBridge,
   analyzeKarmicBridgeFromShared,
@@ -45,6 +52,7 @@ type Tab = "online" | "qr";
 export function KarmicBridgeScreen(_props: Props) {
   const { t } = useI18n();
   const { theme } = useTheme();
+  const { session, loading: authLoading } = useAuth();
   const { profile } = useUser();
 
   /* ─── shared state ─── */
@@ -65,6 +73,38 @@ export function KarmicBridgeScreen(_props: Props) {
   const [joinCode, setJoinCode] = useState("");
   const [loading, setLoading] = useState(false);
   const [authed, setAuthed] = useState(false);
+  const [copiedBanner, setCopiedBanner] = useState(false);
+  const copiedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const flashCopied = useCallback(() => {
+    if (copiedTimerRef.current != null) {
+      clearTimeout(copiedTimerRef.current);
+    }
+    setCopiedBanner(true);
+    copiedTimerRef.current = setTimeout(() => {
+      copiedTimerRef.current = null;
+      setCopiedBanner(false);
+    }, 1800);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (copiedTimerRef.current != null) {
+        clearTimeout(copiedTimerRef.current);
+      }
+    };
+  }, []);
+
+  const onCopyText = useCallback(
+    async (text: string) => {
+      const ok = await copyText(text);
+      if (ok) {
+        void hapticLight();
+        flashCopied();
+      }
+    },
+    [flashCopied],
+  );
 
   /* ─── load local history (for QR tab) ─── */
   const refreshMine = useCallback(async () => {
@@ -82,15 +122,15 @@ export function KarmicBridgeScreen(_props: Props) {
     void refreshMine();
   }, [refreshMine]);
 
-  /* ─── online: ensure anonymous auth ─── */
+  /* ─── online: сессия (email или аноним) ─── */
   useEffect(() => {
-    if (!isSupabaseConfigured) return;
+    if (!isSupabaseConfigured || authLoading) return;
     void (async () => {
-      let uid = await getSessionUserId();
+      let uid = session?.user?.id ?? (await getSessionUserId());
       if (!uid) uid = await signUpAnon();
       setAuthed(!!uid);
     })();
-  }, []);
+  }, [session?.user?.id, authLoading]);
 
   /* ─── online: load pair state ─── */
   const refreshPair = useCallback(async () => {
@@ -246,6 +286,46 @@ export function KarmicBridgeScreen(_props: Props) {
           color: theme.colors.ink,
           marginBottom: 8,
         },
+        actionRow: {
+          flexDirection: "row",
+          flexWrap: "wrap",
+          gap: 8,
+          marginTop: 12,
+          justifyContent: "center",
+          alignItems: "center",
+          width: "100%",
+        },
+        actionRowStart: {
+          flexDirection: "row",
+          flexWrap: "wrap",
+          gap: 8,
+          marginBottom: 8,
+          alignItems: "center",
+        },
+        joinInputWrap: {
+          flex: 1,
+          minWidth: 140,
+        },
+        qrPayload: {
+          fontSize: 11,
+          lineHeight: 16,
+          color: theme.colors.ink,
+          fontFamily:
+            Platform.OS === "ios"
+              ? "Menlo"
+              : Platform.OS === "android"
+                ? "monospace"
+                : "monospace",
+          alignSelf: "stretch",
+          textAlign: "left",
+        },
+        copiedHint: {
+          fontSize: 12,
+          fontWeight: "600",
+          color: theme.colors.accent,
+          marginTop: 8,
+          textAlign: "center",
+        },
       }),
     [theme.colors],
   );
@@ -354,7 +434,31 @@ export function KarmicBridgeScreen(_props: Props) {
             <>
               <Text style={styles.sub}>{t.karmicBridge.inviteSent}</Text>
               <Box style={styles.codeBox}>
-                <Text style={styles.code}>{inviteCode}</Text>
+                <Text selectable style={styles.code}>
+                  {inviteCode}
+                </Text>
+                <Box style={styles.actionRow}>
+                  <Button
+                    onPress={() => void onCopyText(inviteCode)}
+                    className="self-start"
+                  >
+                    <ButtonText>{t.karmicBridge.copyCode}</ButtonText>
+                  </Button>
+                  <Button
+                    onPress={() =>
+                      void sharePlainText(
+                        inviteCode,
+                        t.karmicBridge.shareInviteTitle,
+                      )
+                    }
+                    className="self-start"
+                  >
+                    <ButtonText>{t.karmicBridge.shareCode}</ButtonText>
+                  </Button>
+                </Box>
+                {copiedBanner ? (
+                  <Text style={styles.copiedHint}>{t.karmicBridge.copied}</Text>
+                ) : null}
               </Box>
               <Text style={styles.sub}>{t.karmicBridge.shareCodeHint}</Text>
               <Button onPress={() => void refreshPair()} className="mb-4 self-start">
@@ -384,14 +488,31 @@ export function KarmicBridgeScreen(_props: Props) {
               </Button>
 
               <Text style={styles.h}>{t.karmicBridge.joinSection}</Text>
-              <TextInput
-                style={styles.inviteInput}
-                value={joinCode}
-                onChangeText={setJoinCode}
-                placeholder={t.karmicBridge.joinPlaceholder}
-                placeholderTextColor={theme.colors.inkMuted}
-                autoCapitalize="none"
-              />
+              <Box style={styles.actionRowStart}>
+                <Box style={styles.joinInputWrap}>
+                  <TextInput
+                    style={[styles.inviteInput, { marginBottom: 0 }]}
+                    value={joinCode}
+                    onChangeText={setJoinCode}
+                    placeholder={t.karmicBridge.joinPlaceholder}
+                    placeholderTextColor={theme.colors.inkMuted}
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    selectTextOnFocus
+                  />
+                </Box>
+                <Button
+                  onPress={() => {
+                    void (async () => {
+                      const clip = (await readClipboardText()).trim();
+                      if (clip) setJoinCode(clip);
+                    })();
+                  }}
+                  className="self-start"
+                >
+                  <ButtonText>{t.karmicBridge.pasteFromClipboard}</ButtonText>
+                </Button>
+              </Box>
               <Button
                 onPress={() =>
                   void (async () => {
@@ -430,8 +551,38 @@ export function KarmicBridgeScreen(_props: Props) {
           )}
 
           {qrData ? (
-            <Box className="mb-4 items-center">
-              <QRCode value={qrData} size={200} />
+            <Box className="mb-4 w-full items-stretch">
+              <Box className="mb-3 items-center">
+                <QRCode value={qrData} size={200} />
+              </Box>
+              <Text style={styles.sub}>{t.karmicBridge.qrPayloadHint}</Text>
+              <Box style={styles.codeBox}>
+                <Text selectable style={styles.qrPayload}>
+                  {qrData}
+                </Text>
+                <Box style={styles.actionRow}>
+                  <Button
+                    onPress={() => void onCopyText(qrData)}
+                    className="self-start"
+                  >
+                    <ButtonText>{t.karmicBridge.copyCode}</ButtonText>
+                  </Button>
+                  <Button
+                    onPress={() =>
+                      void sharePlainText(
+                        qrData,
+                        t.karmicBridge.sharePayloadTitle,
+                      )
+                    }
+                    className="self-start"
+                  >
+                    <ButtonText>{t.karmicBridge.shareCode}</ButtonText>
+                  </Button>
+                </Box>
+                {copiedBanner ? (
+                  <Text style={styles.copiedHint}>{t.karmicBridge.copied}</Text>
+                ) : null}
+              </Box>
             </Box>
           ) : null}
 
@@ -440,6 +591,20 @@ export function KarmicBridgeScreen(_props: Props) {
           </Button>
 
           <Text style={styles.h}>{t.karmicBridge.partnerSection}</Text>
+          <Text style={styles.sub}>{t.karmicBridge.addPartnerHint}</Text>
+          <Box style={styles.actionRowStart}>
+            <Button
+              onPress={() => {
+                void (async () => {
+                  const clip = (await readClipboardText()).trim();
+                  if (clip) setPaste(clip);
+                })();
+              }}
+              className="mb-2 self-start"
+            >
+              <ButtonText>{t.karmicBridge.pasteFromClipboard}</ButtonText>
+            </Button>
+          </Box>
           <TextInput
             style={styles.paste}
             value={paste}
@@ -448,6 +613,9 @@ export function KarmicBridgeScreen(_props: Props) {
             placeholderTextColor={theme.colors.inkMuted}
             multiline
             autoCapitalize="none"
+            autoCorrect={false}
+            selectTextOnFocus
+            textAlignVertical="top"
           />
           <Button
             onPress={() => applyPartner(paste)}

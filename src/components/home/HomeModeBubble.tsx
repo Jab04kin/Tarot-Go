@@ -17,14 +17,12 @@ type Props = {
   title: string;
   icon: ModeIconName;
   onPress: () => void;
-  embedInHero?: boolean;
 };
 
 export function HomeModeBubble({
   title,
   icon,
   onPress,
-  embedInHero = false,
 }: Props) {
   const { theme } = useTheme();
   const isDark = theme.mode === "dark";
@@ -33,105 +31,74 @@ export function HomeModeBubble({
   const styles = useMemo(
     () =>
       StyleSheet.create({
-        ring: {
-          marginBottom: embedInHero ? 0 : 16,
-          borderRadius: 14,
-          overflow: "hidden",
+        outer: {
+          borderRadius: 16,
           borderWidth: 1,
-          borderColor: embedInHero
-            ? isDark
-              ? "rgba(255,255,255,0.08)"
-              : "rgba(0,0,0,0.06)"
-            : c.border,
-          backgroundColor: c.bgElevated,
+          borderColor: isDark
+            ? "rgba(255,255,255,0.06)"
+            : "rgba(0,0,0,0.05)",
+          backgroundColor: isDark ? c.bgElevated : c.bgElevated,
+          overflow: "hidden",
         },
-        bubble: {
-          position: "relative",
+        row: {
           flexDirection: "row",
           alignItems: "center",
-          paddingVertical: embedInHero ? 14 : 14,
-          paddingLeft: embedInHero ? 18 : 16,
-          paddingRight: embedInHero ? 16 : 14,
-          backgroundColor: embedInHero
-            ? isDark
-              ? "rgba(0,0,0,0.38)"
-              : "rgba(255,250,247,0.68)"
-            : c.modeBubbleBg,
+          paddingVertical: 16,
+          paddingHorizontal: 18,
+          gap: 14,
           ...(Platform.OS === "web" ? { cursor: "pointer" as const } : {}),
         },
-        iconWrap: {
-          width: 36,
-          height: 36,
-          borderRadius: 10,
-          marginRight: embedInHero ? 14 : 12,
+        iconBox: {
+          width: 40,
+          height: 40,
+          borderRadius: 12,
           alignItems: "center",
           justifyContent: "center",
-          flexShrink: 0,
-          backgroundColor: embedInHero
-            ? isDark
-              ? "rgba(255,255,255,0.08)"
-              : "rgba(0,0,0,0.04)"
-            : isDark
-              ? "rgba(167,139,250,0.12)"
-              : "rgba(232,100,68,0.08)",
+          backgroundColor: isDark
+            ? "rgba(212,160,58,0.10)"
+            : "rgba(232,100,68,0.07)",
         },
-        rowText: {
+        label: {
           flex: 1,
-          minWidth: 0,
-          paddingRight: embedInHero ? 4 : 0,
-        },
-        rowTitle: {
           fontSize: 16,
           fontWeight: "700",
-          color: embedInHero
-            ? isDark
-              ? "#fff"
-              : c.homeHeroInk
-            : c.modeBubbleInk,
-          letterSpacing: -0.1,
+          color: c.ink,
+          letterSpacing: -0.15,
         },
-        chevWrap: {
+        chevron: {
+          width: 28,
+          height: 28,
+          borderRadius: 8,
           alignItems: "center",
           justifyContent: "center",
-          flexShrink: 0,
+          backgroundColor: isDark
+            ? "rgba(255,255,255,0.04)"
+            : "rgba(0,0,0,0.03)",
         },
       }),
-    [c, embedInHero, isDark]
+    [c, isDark]
   );
 
-  const heroIcon = isDark ? c.white : "#000000";
-  const iconAccent = embedInHero ? heroIcon : c.modeBubbleAccent;
-  const chevronColor = embedInHero ? heroIcon : c.modeBubbleAccent;
+  const iconColor = isDark ? c.accent : c.accent;
 
   return (
-    <Box
-      style={[
-        styles.ring,
-        embedInHero ? undefined : theme.shadows.cardSoft,
-      ]}
-    >
+    <Box style={styles.outer}>
       <Pressable
         accessibilityRole="button"
         onPress={onPress}
-        className="w-full flex-row items-center"
-        style={({ pressed }) => [styles.bubble, pressed && pressScale]}
+        style={({ pressed }) => [styles.row, pressed && pressScale]}
       >
-        <Box style={styles.iconWrap}>
-          <ModeBubbleAnimatedIcon
-            name={icon}
-            color={iconAccent}
-            size={22}
-          />
+        <Box style={styles.iconBox}>
+          <ModeBubbleAnimatedIcon name={icon} color={iconColor} size={22} />
         </Box>
-        <Box style={styles.rowText}>
-          <Text style={styles.rowTitle}>{title}</Text>
-        </Box>
-        <Box style={styles.chevWrap}>
+        <Text style={styles.label} numberOfLines={1}>
+          {title}
+        </Text>
+        <Box style={styles.chevron}>
           <MaterialCommunityIcons
             name="chevron-right"
             size={18}
-            color={chevronColor}
-            style={{ opacity: 0.5 }}
+            color={isDark ? "rgba(255,255,255,0.35)" : "rgba(0,0,0,0.25)"}
           />
         </Box>
       </Pressable>

@@ -1,6 +1,6 @@
 import { CameraView, useCameraPermissions } from "expo-camera";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useRegisterHeaderSoundSettingsButton } from "@/hooks/useRegisterHeaderSoundSettingsButton";
 import QRCode from "react-native-qrcode-svg";
@@ -13,6 +13,12 @@ import { Platform, StyleSheet } from "@/lib/platform";
 import { ScreenScroll } from "../components/ScreenScroll";
 import { cardByIndex } from "../data/deck";
 import { useI18n } from "../i18n/I18nContext";
+import {
+  copyText,
+  readClipboardText,
+  sharePlainText,
+} from "../lib/clipboardShare";
+import { hapticLight } from "../lib/haptics";
 import { loadHistory } from "../lib/storage";
 import { mergeSynastry } from "../lib/synastryMerge";
 import {
@@ -36,6 +42,38 @@ export function SynastryScreen({ navigation }: Props) {
   const [result, setResult] = useState<string | null>(null);
   const [permission, requestPermission] = useCameraPermissions();
   const [scanOn, setScanOn] = useState(false);
+  const [copiedBanner, setCopiedBanner] = useState(false);
+  const copiedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const flashCopied = useCallback(() => {
+    if (copiedTimerRef.current != null) {
+      clearTimeout(copiedTimerRef.current);
+    }
+    setCopiedBanner(true);
+    copiedTimerRef.current = setTimeout(() => {
+      copiedTimerRef.current = null;
+      setCopiedBanner(false);
+    }, 1800);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (copiedTimerRef.current != null) {
+        clearTimeout(copiedTimerRef.current);
+      }
+    };
+  }, []);
+
+  const onCopyText = useCallback(
+    async (text: string) => {
+      const ok = await copyText(text);
+      if (ok) {
+        void hapticLight();
+        flashCopied();
+      }
+    },
+    [flashCopied],
+  );
 
   const refreshMine = useCallback(async () => {
     const h = await loadHistory();
@@ -104,6 +142,51 @@ export function SynastryScreen({ navigation }: Props) {
           marginTop: 12,
         },
         cam: { height: 220, borderRadius: 12, overflow: "hidden" },
+        codeBox: {
+          padding: 14,
+          borderRadius: 12,
+          backgroundColor: theme.colors.bgElevated,
+          borderWidth: 1,
+          borderColor: theme.colors.border,
+          marginBottom: 12,
+          alignItems: "stretch",
+        },
+        actionRow: {
+          flexDirection: "row",
+          flexWrap: "wrap",
+          gap: 8,
+          marginTop: 12,
+          justifyContent: "center",
+          alignItems: "center",
+          width: "100%",
+        },
+        actionRowStart: {
+          flexDirection: "row",
+          flexWrap: "wrap",
+          gap: 8,
+          marginBottom: 8,
+          alignItems: "center",
+        },
+        qrPayload: {
+          fontSize: 11,
+          lineHeight: 16,
+          color: theme.colors.ink,
+          fontFamily:
+            Platform.OS === "ios"
+              ? "Menlo"
+              : Platform.OS === "android"
+                ? "monospace"
+                : "monospace",
+          alignSelf: "stretch",
+          textAlign: "left",
+        },
+        copiedHint: {
+          fontSize: 12,
+          fontWeight: "600",
+          color: theme.colors.accent,
+          marginTop: 8,
+          textAlign: "center",
+        },
       }),
     [theme.colors]
   );
@@ -124,8 +207,35 @@ export function SynastryScreen({ navigation }: Props) {
       )}
 
       {qrData ? (
-        <Box className="mb-4 items-center">
-          <QRCode value={qrData} size={200} />
+        <Box className="mb-4 w-full items-stretch">
+          <Box className="mb-3 items-center">
+            <QRCode value={qrData} size={200} />
+          </Box>
+          <Text style={styles.sub}>{t.synastry.qrPayloadHint}</Text>
+          <Box style={styles.codeBox}>
+            <Text selectable style={styles.qrPayload}>
+              {qrData}
+            </Text>
+            <Box style={styles.actionRow}>
+              <Button
+                onPress={() => void onCopyText(qrData)}
+                className="self-start"
+              >
+                <ButtonText>{t.synastry.copyCode}</ButtonText>
+              </Button>
+              <Button
+                onPress={() =>
+                  void sharePlainText(qrData, t.synastry.shareTitle)
+                }
+                className="self-start"
+              >
+                <ButtonText>{t.synastry.shareCode}</ButtonText>
+              </Button>
+            </Box>
+            {copiedBanner ? (
+              <Text style={styles.copiedHint}>{t.synastry.copied}</Text>
+            ) : null}
+          </Box>
         </Box>
       ) : null}
 
@@ -134,6 +244,20 @@ export function SynastryScreen({ navigation }: Props) {
       </Button>
 
       <Text style={styles.h}>{t.synastry.partnerSection}</Text>
+      <Text style={styles.sub}>{t.synastry.addPartnerHint}</Text>
+      <Box style={styles.actionRowStart}>
+        <Button
+          onPress={() => {
+            void (async () => {
+              const clip = (await readClipboardText()).trim();
+              if (clip) setPaste(clip);
+            })();
+          }}
+          className="mb-2 self-start"
+        >
+          <ButtonText>{t.synastry.pasteFromClipboard}</ButtonText>
+        </Button>
+      </Box>
       <TextInput
         style={styles.paste}
         value={paste}
@@ -142,6 +266,9 @@ export function SynastryScreen({ navigation }: Props) {
         placeholderTextColor={theme.colors.inkMuted}
         multiline
         autoCapitalize="none"
+        autoCorrect={false}
+        selectTextOnFocus
+        textAlignVertical="top"
       />
       <Button
         onPress={() => applyPartner(paste)}

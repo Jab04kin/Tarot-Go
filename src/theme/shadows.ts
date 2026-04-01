@@ -20,13 +20,13 @@ export function createShadows(isDark: boolean): ThemeShadows {
       cardFloat: {
         ...Platform.select({
           web: web(
-            "0 1px 0 rgba(255,255,255,0.06), 0 4px 20px rgba(0,0,0,0.45), 0 14px 36px rgba(0,0,0,0.55), 0 0 24px rgba(167,139,250,0.12)"
+            "0 1px 0 rgba(255,255,255,0.04), 0 4px 20px rgba(0,0,0,0.5), 0 14px 36px rgba(0,0,0,0.6)"
           ),
           default: {
             elevation: 12,
             shadowColor: "#000000",
             shadowOffset: { width: 0, height: 8 },
-            shadowOpacity: 0.5,
+            shadowOpacity: 0.55,
             shadowRadius: 18,
           },
         }),
@@ -34,11 +34,11 @@ export function createShadows(isDark: boolean): ThemeShadows {
       cardSoft: {
         ...Platform.select({
           web: web(
-            "0 1px 0 rgba(255,255,255,0.05), 0 6px 16px rgba(0,0,0,0.4), 0 2px 8px rgba(167,139,250,0.1)"
+            "0 1px 0 rgba(255,255,255,0.03), 0 6px 16px rgba(0,0,0,0.45)"
           ),
           default: {
             elevation: 6,
-            shadowColor: "#1a0f2a",
+            shadowColor: "#000000",
             shadowOffset: { width: 0, height: 5 },
             shadowOpacity: 0.45,
             shadowRadius: 12,
@@ -48,11 +48,11 @@ export function createShadows(isDark: boolean): ThemeShadows {
       cardPanel: {
         ...Platform.select({
           web: web(
-            "0 1px 0 rgba(255,255,255,0.04), 0 4px 14px rgba(0,0,0,0.38), 0 0 12px rgba(124,92,224,0.08)"
+            "0 1px 0 rgba(255,255,255,0.03), 0 4px 14px rgba(0,0,0,0.42)"
           ),
           default: {
             elevation: 5,
-            shadowColor: "#0d0818",
+            shadowColor: "#000000",
             shadowOffset: { width: 0, height: 4 },
             shadowOpacity: 0.4,
             shadowRadius: 10,
@@ -62,13 +62,13 @@ export function createShadows(isDark: boolean): ThemeShadows {
       button: {
         ...Platform.select({
           web: web(
-            "0 3px 0 rgba(0,0,0,0.35), 0 6px 14px rgba(0,0,0,0.35), 0 12px 32px rgba(124,92,224,0.42), 0 0 20px rgba(167,139,250,0.2)"
+            "0 3px 0 rgba(0,0,0,0.4), 0 6px 14px rgba(0,0,0,0.4), 0 12px 32px rgba(180,130,40,0.25)"
           ),
           default: {
             elevation: 8,
-            shadowColor: "#7c5ce0",
+            shadowColor: "#b8862e",
             shadowOffset: { width: 0, height: 6 },
-            shadowOpacity: 0.48,
+            shadowOpacity: 0.4,
             shadowRadius: 12,
           },
         }),
@@ -76,13 +76,13 @@ export function createShadows(isDark: boolean): ThemeShadows {
       chipOn: {
         ...Platform.select({
           web: web(
-            "0 1px 0 rgba(255,255,255,0.08), 0 4px 14px rgba(167,139,250,0.35)"
+            "0 1px 0 rgba(255,255,255,0.05), 0 4px 14px rgba(212,160,58,0.25)"
           ),
           default: {
             elevation: 4,
-            shadowColor: "#a78bfa",
+            shadowColor: "#d4a03a",
             shadowOffset: { width: 0, height: 3 },
-            shadowOpacity: 0.32,
+            shadowOpacity: 0.25,
             shadowRadius: 7,
           },
         }),
@@ -90,13 +90,13 @@ export function createShadows(isDark: boolean): ThemeShadows {
       input: {
         ...Platform.select({
           web: web(
-            "0 2px 8px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.06)"
+            "0 2px 8px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.04)"
           ),
           default: {
             elevation: 3,
             shadowColor: "#000000",
             shadowOffset: { width: 0, height: 2 },
-            shadowOpacity: 0.28,
+            shadowOpacity: 0.3,
             shadowRadius: 9,
           },
         }),
@@ -196,7 +196,7 @@ export function createBubbleInnerShadow(isDark: boolean): ViewStyle {
   if (Platform.OS === "web") {
     return {
       boxShadow: isDark
-        ? "inset 0 2px 8px rgba(0,0,0,0.45), 0 1px 0 rgba(255,255,255,0.05)"
+        ? "inset 0 2px 8px rgba(0,0,0,0.5), 0 1px 0 rgba(255,255,255,0.03)"
         : "inset 0 2px 6px rgba(90,48,36,0.07), 0 1px 0 rgba(255,255,255,0.88)",
     } as ViewStyle;
   }

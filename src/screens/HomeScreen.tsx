@@ -90,7 +90,6 @@ export function HomeScreen({ navigation }: Props) {
             key={it.target}
             title={it.title}
             icon={it.icon}
-            embedInHero
             onPress={() => navigateHomeMode(navigation, it.target)}
           />
         ))}

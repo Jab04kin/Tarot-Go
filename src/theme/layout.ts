@@ -15,7 +15,6 @@ export const screen = StyleSheet.create({
   safe: {
     flex: 1,
     minHeight: 0,
-    backgroundColor: "transparent",
   },
   scroll: {
     flex: 1,

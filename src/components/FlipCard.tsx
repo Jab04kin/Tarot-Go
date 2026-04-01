@@ -7,7 +7,10 @@ import { Image } from "@/components/ui/image";
 import type { ImageSourcePropType } from "@/components/ui/image";
 import { Image as RNImage } from "react-native";
 import type { ImageStyle } from "react-native";
-import type { ScrollViewRef } from "@/components/ui/ScrollView";
+import {
+  ScrollView,
+  type ScrollViewRef,
+} from "@/components/ui/ScrollView";
 import {
   Animated,
   Easing,
@@ -64,6 +67,10 @@ function flipCardSourceUri(source: ImageSourcePropType): string | undefined {
     if (typeof u === "string") return u;
   }
   return undefined;
+}
+
+function normalizeSnippet(s: string): string {
+  return s.replace(/\s+/g, " ").trim();
 }
 
 function FlipCardFaceImg({
@@ -170,6 +177,31 @@ export function FlipCard({
           minWidth: 0,
           width: "100%",
         },
+        snippetScroll: {
+          flex: 1,
+          minHeight: 0,
+          minWidth: 0,
+          width: "100%",
+          maxWidth: "100%",
+        },
+        snippetScrollContent: {
+          flexGrow: 1,
+          paddingBottom: 4,
+        },
+        snippetStretch: {
+          marginTop: 6,
+          fontSize: 13,
+          fontWeight: "600",
+          color: theme.colors.inkMuted,
+          lineHeight: 19,
+          textAlign: "left",
+          paddingHorizontal: 2,
+          width: "100%",
+          maxWidth: "100%",
+          ...(Platform.OS === "web"
+            ? ({ wordBreak: "break-word", hyphens: "none" } as const)
+            : {}),
+        },
         labelPill: {
           alignSelf: "center",
           paddingHorizontal: compact ? 6 : 14,
@@ -243,8 +275,9 @@ export function FlipCard({
           ...(compact && columnStretch ? { flexShrink: 1 } : {}),
         },
         more: {
-          marginTop: compact && columnStretch ? 0 : compact ? 8 : 12,
+          marginTop: compact && columnStretch ? 8 : compact ? 8 : 12,
           alignSelf: "center",
+          flexShrink: 0,
           paddingHorizontal: compact ? 14 : 22,
           paddingVertical: compact ? 10 : 12,
           backgroundColor: theme.colors.bgElevated,
@@ -426,18 +459,25 @@ export function FlipCard({
             {cardName}
           </Text>
           {snippet ? (
-            <Box
-              style={
-                compact && columnStretch ? styles.snippetGrow : undefined
-              }
-            >
+            compact && columnStretch ? (
+              <ScrollView
+                style={styles.snippetScroll}
+                contentContainerStyle={styles.snippetScrollContent}
+                showsVerticalScrollIndicator
+                nestedScrollEnabled
+              >
+                <Text style={styles.snippetStretch}>
+                  {normalizeSnippet(snippet)}
+                </Text>
+              </ScrollView>
+            ) : (
               <Text
                 style={styles.snippet}
                 numberOfLines={compact ? 4 : undefined}
               >
-                {snippet.replace(/\s+/g, " ").trim()}
+                {normalizeSnippet(snippet)}
               </Text>
-            </Box>
+            )
           ) : compact && columnStretch ? (
             <Box style={styles.snippetGrow} />
           ) : null}

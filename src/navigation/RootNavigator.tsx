@@ -18,6 +18,7 @@ import { ProfileScreen } from "../screens/ProfileScreen";
 import { SynastryScreen } from "../screens/SynastryScreen";
 import { AdminScreen } from "../screens/AdminScreen";
 import { KarmicBridgeScreen } from "../screens/KarmicBridgeScreen";
+import { AuthScreen } from "../screens/AuthScreen";
 import { SoundSettingsProvider } from "../context/SoundSettingsContext";
 import { WEB_APP_MAX_WIDTH } from "../theme/layout";
 import { useTheme } from "../theme/ThemeContext";
@@ -36,6 +37,7 @@ export type RootStackParamList = {
   Admin: undefined;
   KarmicBridge: undefined;
   CardDetail: { cardIndex: number };
+  Auth: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -49,7 +51,7 @@ export function RootNavigator() {
       ...DefaultTheme,
       colors: {
         ...DefaultTheme.colors,
-        background: "transparent",
+        background: colors.bgPage,
         card: colors.bgElevated,
         text: colors.ink,
         border: colors.border,
@@ -114,7 +116,7 @@ export function RootNavigator() {
             headerShadowVisible: Platform.OS !== "web",
             contentStyle: {
               flex: 1,
-              backgroundColor: "transparent",
+              backgroundColor: colors.bgPage,
             },
           }}
         >
@@ -157,6 +159,11 @@ export function RootNavigator() {
             name="Settings"
             component={SettingsScreen}
             options={{ title: ru.nav.Settings }}
+          />
+          <Stack.Screen
+            name="Auth"
+            component={AuthScreen}
+            options={{ title: ru.nav.Auth }}
           />
           <Stack.Screen
             name="Profile"

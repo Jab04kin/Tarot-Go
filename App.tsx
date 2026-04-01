@@ -17,6 +17,7 @@ import { Platform, StyleSheet, type ViewStyle } from "@/lib/platform";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { GluestackUIProvider } from "@/components/ui/gluestack-ui-provider";
+import { AuthProvider } from "./src/context/AuthContext";
 import { DeckProvider } from "./src/context/DeckContext";
 import { UserProvider } from "./src/context/UserContext";
 import { I18nProvider } from "./src/i18n/I18nContext";
@@ -47,10 +48,9 @@ function AppShell() {
   const { theme } = useTheme();
   return (
     <Box
-      className="min-h-0 w-full flex-1 bg-background"
-      style={[styles.root, rootWebStyle]}
+      style={[styles.root, rootWebStyle, { backgroundColor: theme.colors.bgPage }]}
     >
-      <Box className="min-h-0 flex-1">
+      <Box style={{ flex: 1, minHeight: 0 }}>
         <RootNavigator />
         <StatusBar style={theme.statusBar} />
       </Box>
@@ -78,7 +78,7 @@ export default function App() {
   if (!fontsLoaded) {
     return (
       <SafeAreaProvider>
-        <Box className="flex-1 bg-background" />
+        <Box style={{ flex: 1, backgroundColor: "#fff3ec" }} />
       </SafeAreaProvider>
     );
   }
@@ -87,13 +87,15 @@ export default function App() {
     <SafeAreaProvider>
       <I18nProvider>
         <ThemeProvider>
-          <DeckProvider>
-            <UserProvider>
-              <AppGluestack>
-                <AppShell />
-              </AppGluestack>
-            </UserProvider>
-          </DeckProvider>
+          <AuthProvider>
+            <DeckProvider>
+              <UserProvider>
+                <AppGluestack>
+                  <AppShell />
+                </AppGluestack>
+              </UserProvider>
+            </DeckProvider>
+          </AuthProvider>
         </ThemeProvider>
       </I18nProvider>
     </SafeAreaProvider>

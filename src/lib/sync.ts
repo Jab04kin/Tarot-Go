@@ -3,7 +3,7 @@
  * All methods are no-ops when Supabase is not configured (offline-only mode).
  */
 import { supabase, isSupabaseConfigured } from "./supabase";
-import type { HistoryEntry } from "./storage";
+import { getOrCreateInstallId, type HistoryEntry } from "./storage";
 
 /* ───────────────── Auth helpers ───────────────── */
 
@@ -18,6 +18,18 @@ export async function getSessionUserId(): Promise<string | null> {
   if (!isSupabaseConfigured) return null;
   const { data } = await supabase.auth.getSession();
   return data.session?.user?.id ?? null;
+}
+
+export async function recordAppOpen(platformLabel: string): Promise<void> {
+  if (!isSupabaseConfigured) return;
+  const installId = await getOrCreateInstallId();
+  const { error } = await supabase.rpc("record_app_open", {
+    p_install_id: installId,
+    p_platform: platformLabel,
+  });
+  if (error && typeof __DEV__ !== "undefined" && __DEV__) {
+    console.warn("[recordAppOpen]", error.message);
+  }
 }
 
 export async function updateProfile(fields: {

@@ -1,10 +1,11 @@
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useRegisterHeaderProfileAvatarOnly } from "@/hooks/useRegisterHeaderSoundSettingsButton";
 import Slider from "@react-native-community/slider";
 
 import { useDeck } from "@/context/DeckContext";
+import { useAuth, isRegisteredEmailUser } from "@/context/AuthContext";
 import { useSoundSettings } from "@/context/SoundSettingsContext";
 import { Box } from "@/components/ui/box";
 import { Pressable } from "@/components/ui/pressable";
@@ -74,6 +75,14 @@ function parseHmDigits(digitsRaw: string): { h: number; m: number } {
 export function SettingsScreen({ navigation }: Props) {
   useRegisterHeaderProfileAvatarOnly(navigation);
   const { t } = useI18n();
+  const {
+    user,
+    loading: authLoading,
+    configured: authConfigured,
+    signOut,
+    isAppAdmin,
+    appProfileLoading,
+  } = useAuth();
   const { theme, mode, setMode } = useTheme();
   const { deckId, setDeckId: setDeck } = useDeck();
   const {
@@ -98,6 +107,27 @@ export function SettingsScreen({ navigation }: Props) {
   const [timeDigits, setTimeDigits] = useState("0900");
   const [premiumUntil, setPremiumUntil] = useState<string | null>(null);
   const [iapProducts, setIapProducts] = useState<IAPProduct[]>([]);
+  const [notifSavedFlash, setNotifSavedFlash] = useState(false);
+  const notifFlashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const flashNotifSaved = useCallback(() => {
+    if (notifFlashTimerRef.current != null) {
+      clearTimeout(notifFlashTimerRef.current);
+    }
+    setNotifSavedFlash(true);
+    notifFlashTimerRef.current = setTimeout(() => {
+      notifFlashTimerRef.current = null;
+      setNotifSavedFlash(false);
+    }, 2000);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (notifFlashTimerRef.current != null) {
+        clearTimeout(notifFlashTimerRef.current);
+      }
+    };
+  }, []);
 
   const loadPremium = useCallback(async () => {
     const active = await isPremiumActive();
@@ -213,6 +243,12 @@ export function SettingsScreen({ navigation }: Props) {
           marginTop: 12,
         },
         soundHFirst: { marginTop: 0 },
+        notifSaved: {
+          fontSize: 13,
+          fontWeight: "700",
+          color: theme.colors.accent,
+          marginTop: 6,
+        },
       }),
     [theme.colors, musicEnabled]
   );
@@ -248,17 +284,71 @@ export function SettingsScreen({ navigation }: Props) {
     const { h, m } = parseHmDigits(timeDigits);
     setTimeDigits(hmToDigits(h, m));
     await applySchedule(v, h, m);
+    flashNotifSaved();
   };
 
   const onSaveTime = async () => {
     const { h, m } = parseHmDigits(timeDigits);
     setTimeDigits(hmToDigits(h, m));
     await applySchedule(enabled, h, m);
+    flashNotifSaved();
   };
 
   return (
     <ScreenScroll contentContainerStyle={styles.scroll}>
       <Box style={[styles.panel, theme.shadows.cardPanel]}>
+        <Box style={styles.panelInner}>
+          <Text style={styles.h}>{t.auth.accountSection}</Text>
+          {!authConfigured ? (
+            <Text style={styles.disclaimer}>{t.auth.cloudDisabled}</Text>
+          ) : authLoading ? (
+            <Text style={styles.hint}>{t.auth.loading}</Text>
+          ) : isRegisteredEmailUser(user) ? (
+            <>
+              <Text style={styles.label}>
+                {t.auth.signedInAs}: {user?.email}
+              </Text>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => void signOut()}
+                style={({ pressed }) => [
+                  styles.linkRow,
+                  { marginTop: 8 },
+                  pressed && pressScale,
+                ]}
+              >
+                <Text style={styles.linkTxt}>{t.auth.signOut}</Text>
+              </Pressable>
+            </>
+          ) : user ? (
+            <>
+              <Text style={styles.label}>{t.auth.guestMode}</Text>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => navigation.navigate("Auth")}
+                style={({ pressed }) => [styles.linkRow, pressed && pressScale]}
+              >
+                <Text style={styles.linkTxt}>{t.auth.openAuth}</Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => void signOut()}
+                style={({ pressed }) => [styles.linkRow, pressed && pressScale]}
+              >
+                <Text style={styles.linkTxt}>{t.auth.signOut}</Text>
+              </Pressable>
+            </>
+          ) : (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => navigation.navigate("Auth")}
+              style={({ pressed }) => [styles.linkRow, pressed && pressScale]}
+            >
+              <Text style={styles.linkTxt}>{t.auth.openAuth}</Text>
+            </Pressable>
+          )}
+        </Box>
+        <Box style={styles.divider} />
         <Box style={styles.panelInner}>
           <ProfileForm />
         </Box>
@@ -541,6 +631,11 @@ export function SettingsScreen({ navigation }: Props) {
             placeholderTextColor={theme.colors.inkMuted}
             {...(Platform.OS === "web" ? { inputMode: "numeric" as const } : {})}
           />
+          {notifSavedFlash ? (
+            <Text style={styles.notifSaved} accessibilityLiveRegion="polite">
+              {t.settings.notifSaved}
+            </Text>
+          ) : null}
         </Box>
 
         <Box style={styles.divider} />
@@ -557,15 +652,30 @@ export function SettingsScreen({ navigation }: Props) {
         >
           <Text style={styles.linkTxt}>{t.settings.openKarmicBridge}</Text>
         </Pressable>
-        <Pressable
-          style={({ pressed }) => [styles.linkRow, pressed && pressScale]}
-          onLongPress={() => navigation.navigate("Admin")}
-          delayLongPress={800}
+        {authConfigured && isAppAdmin && !appProfileLoading ? (
+          <>
+            <Box style={styles.divider} />
+            <Pressable
+              style={({ pressed }) => [styles.linkRow, pressed && pressScale]}
+              onPress={() => navigation.navigate("Admin")}
+            >
+              <Text style={styles.linkTxt}>{t.settings.openAdmin}</Text>
+            </Pressable>
+          </>
+        ) : null}
+        <Text
+          style={[
+            styles.label,
+            {
+              fontSize: 13,
+              color: theme.colors.inkMuted,
+              marginTop: 12,
+              textAlign: "center",
+            },
+          ]}
         >
-          <Text style={[styles.label, { fontSize: 13, color: theme.colors.inkMuted }]}>
-            Tarot Go v1.0
-          </Text>
-        </Pressable>
+          Tarot Go v1.0
+        </Text>
         <Box style={styles.panelInner}>
           <Text style={styles.label}>
             {t.settings.premiumLine(!!premiumUntil, premiumUntil ?? "—")}
