@@ -28,7 +28,7 @@
     "@supabase/supabase-js": "^2.101.1",
     "babel-preset-expo": "~55.0.12",
     "date-fns": "^4.1.0",
-    "expo": "~55.0.9",
+    "expo": "~55.0.31",
     "expo-audio": "~55.0.9",
     "expo-camera": "~55.0.11",
     "expo-clipboard": "~55.0.9",
@@ -61,7 +61,7 @@
     "@tailwindcss/postcss": "^4.2.0",
     "@types/react": "~19.2.0",
     "babel-plugin-module-resolver": "^5.0.0",
-    "postcss": "^8.4.49",
+    "postcss": "^8.5.28",
     "prettier-plugin-tailwindcss": "^0.5.11",
     "tailwindcss": "^4.2.0",
     "typescript": "~5.9.2"
